@@ -40,3 +40,16 @@ class AsignacionForm(FlaskForm):
     paralelo_id = SelectField('Paralelo', coerce=int, validators=[DataRequired()])
     
     submit = SubmitField('Guardar Asignación')
+from wtforms import TimeField # Asegúrate de importar TimeField arriba junto a los otros
+
+class HorarioForm(FlaskForm):
+    asignacion_id = SelectField('Asignación (Docente - Materia - Paralelo)', coerce=int, validators=[DataRequired()])
+    dia_semana = SelectField('Día de la Semana', choices=[
+        ('Lunes', 'Lunes'), ('Martes', 'Martes'), ('Miércoles', 'Miércoles'),
+        ('Jueves', 'Jueves'), ('Viernes', 'Viernes'), ('Sábado', 'Sábado')
+    ], validators=[DataRequired()])
+    hora_inicio = TimeField('Hora de Inicio', validators=[DataRequired()])
+    hora_fin = TimeField('Hora de Fin', validators=[DataRequired()])
+    aula = StringField('Aula (Opcional)', validators=[Optional(), Length(max=50)])
+    
+    submit = SubmitField('Guardar Horario')

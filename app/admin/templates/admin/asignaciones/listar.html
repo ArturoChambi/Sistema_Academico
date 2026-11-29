@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Lista de Asignaciones{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Asignaciones de Docentes</h2>
+    <a href="{{ url_for('admin.crear_asignacion') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nueva Asignación
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Docente</th>
+                    <th>Materia</th>
+                    <th>Paralelo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asig in asignaciones %}
+                <tr>
+                    <td>{{ asig.docente.nombre }} {{ asig.docente.apellido }}</td>
+                    <td>{{ asig.materia.nombre }}</td>
+                    <td><span class="badge bg-info text-dark">{{ asig.paralelo.nombre }}</span></td>
+                    <td>
+                        <a href="{{ url_for('admin.editar_asignacion', id=asig.id) }}" class="btn btn-sm btn-primary">Editar</a>
+                        <form action="{{ url_for('admin.eliminar_asignacion', id=asig.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar esta asignación?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No hay asignaciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

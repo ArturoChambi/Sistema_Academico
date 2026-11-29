@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Editar Horario{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Editar Horario</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.asignacion_id.label(class="form-label") }}
+                        {{ form.asignacion_id(class="form-select") }}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form.dia_semana.label(class="form-label") }}
+                            {{ form.dia_semana(class="form-select") }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.hora_inicio.label(class="form-label") }}
+                            {{ form.hora_inicio(class="form-control", type="time") }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.hora_fin.label(class="form-label") }}
+                            {{ form.hora_fin(class="form-control", type="time") }}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        {{ form.aula.label(class="form-label") }}
+                        {{ form.aula(class="form-control") }}
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('admin.listar_horarios') }}" class="btn btn-secondary me-2">Cancelar</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -60,8 +60,11 @@
                     <a href="{{ url_for('admin.listar_materias') }}" class="btn btn-warning text-dark">
                     <i class="bi bi-journal-bookmark-fill"></i> Gestionar Materias
                     </a>    
-                    <a href="#" class="btn btn-secondary disabled">
-                        <i class="bi bi-calendar-week"></i> Gestionar Horarios
+                    <a href="{{ url_for('admin.listar_horarios') }}" class="btn btn-dark">
+                     <i class="bi bi-calendar-week"></i> Gestionar Horarios
+                    </a>
+                    <a href="{{ url_for('admin.listar_asignaciones') }}" class="btn btn-secondary">
+                        <i class="bi bi-link-45deg"></i> Gestionar Asignaciones
                     </a>
                 </div>
             </div>

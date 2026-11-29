@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Nueva Asignación{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">Asignar Materia a Docente</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.docente_id.label(class="form-label") }}
+                        {{ form.docente_id(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.materia_id.label(class="form-label") }}
+                        {{ form.materia_id(class="form-select") }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.paralelo_id.label(class="form-label") }}
+                        {{ form.paralelo_id(class="form-select") }}
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('admin.listar_asignaciones') }}" class="btn btn-secondary me-2">Cancelar</a>
+                        {{ form.submit(class="btn btn-success") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

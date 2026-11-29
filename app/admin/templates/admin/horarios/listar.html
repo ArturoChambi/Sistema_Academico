@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Lista de Horarios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Horarios de Clases</h2>
+    <a href="{{ url_for('admin.crear_horario') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nuevo Horario
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Día</th>
+                    <th>Hora</th>
+                    <th>Materia / Paralelo</th>
+                    <th>Docente</th>
+                    <th>Aula</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hor in horarios %}
+                <tr>
+                    <td><span class="badge bg-primary">{{ hor.dia_semana }}</span></td>
+                    <td>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</td>
+                    <td>
+                        <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
+                        <small class="text-muted">{{ hor.asignacion.paralelo.nombre }}</small>
+                    </td>
+                    <td>{{ hor.asignacion.docente.nombre }} {{ hor.asignacion.docente.apellido }}</td>
+                    <td>{{ hor.aula or 'Sin asignar' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.editar_horario', id=hor.id) }}" class="btn btn-sm btn-primary">Editar</a>
+                        <form action="{{ url_for('admin.eliminar_horario', id=hor.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este horario?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No hay horarios registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

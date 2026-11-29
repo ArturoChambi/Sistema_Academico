@@ -11,7 +11,12 @@ from app.admin.models import Paralelo
 from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm
 from app.docente.models import Docente
 from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm, MateriaForm
-from app.admin.models import Paralelo, Materia 
+from app.admin.models import Paralelo, Materia
+from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm, MateriaForm, AsignacionForm
+from app.admin.models import Paralelo, Materia, Asignacion 
+from app.admin.forms import (EstudianteForm, ParaleloForm, DocenteForm, 
+                             MateriaForm, AsignacionForm, HorarioForm)
+from app.admin.models import Paralelo, Materia, Asignacion, Horario
 
 @admin_bp.route('/dashboard')
 @login_required
@@ -197,6 +202,46 @@ def crear_docente():
         return redirect(url_for('admin.listar_docentes'))
         
     return render_template('admin/docentes/crear.html', form=form)
+@admin_bp.route('/docentes/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_docente(id):
+    docente = Docente.query.get_or_404(id)
+    form = DocenteForm(obj=docente)
+    
+    if form.validate_on_submit():
+        docente.nombre = form.nombre.data
+        docente.apellido = form.apellido.data
+        docente.especialidad = form.especialidad.data
+        docente.telefono = form.telefono.data
+        
+        # Si cambia el carnet, actualizamos el username del usuario asociado
+        if docente.carnet_identidad != form.carnet_identidad.data:
+            if Usuario.query.filter_by(username=form.carnet_identidad.data).first():
+                flash('Ya existe otro usuario con ese Carnet.', 'danger')
+                return render_template('admin/docentes/editar.html', form=form, docente=docente)
+            docente.carnet_identidad = form.carnet_identidad.data
+            docente.usuario.username = form.carnet_identidad.data
+
+        db.session.commit()
+        flash('Docente actualizado correctamente.', 'success')
+        return redirect(url_for('admin.listar_docentes'))
+        
+    return render_template('admin/docentes/editar.html', form=form, docente=docente)
+
+@admin_bp.route('/docentes/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_docente(id):
+    docente = Docente.query.get_or_404(id)
+    usuario = docente.usuario
+    
+    # Eliminar el usuario borra al docente en cascada
+    db.session.delete(usuario)
+    db.session.commit()
+    
+    flash('Docente eliminado del sistema.', 'info')
+    return redirect(url_for('admin.listar_docentes'))
 # ==========================================
 # CRUD DE MATERIAS
 # ==========================================
@@ -230,3 +275,200 @@ def crear_materia():
         return redirect(url_for('admin.listar_materias'))
         
     return render_template('admin/materias/crear.html', form=form)
+@admin_bp.route('/materias/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_materia(id):
+    materia = Materia.query.get_or_404(id)
+    form = MateriaForm(obj=materia)
+    
+    if form.validate_on_submit():
+        # Verificar si el nuevo código ya existe en otra materia
+        if materia.codigo != form.codigo.data:
+            if Materia.query.filter_by(codigo=form.codigo.data).first():
+                flash('Ya existe otra materia con ese código.', 'danger')
+                return render_template('admin/materias/editar.html', form=form, materia=materia)
+                
+        materia.nombre = form.nombre.data
+        materia.codigo = form.codigo.data
+        materia.descripcion = form.descripcion.data
+        
+        db.session.commit()
+        flash('Materia actualizada correctamente.', 'success')
+        return redirect(url_for('admin.listar_materias'))
+        
+    return render_template('admin/materias/editar.html', form=form, materia=materia)
+
+@admin_bp.route('/materias/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_materia(id):
+    materia = Materia.query.get_or_404(id)
+    
+    # Opcional: Verificar si la materia tiene asignaciones antes de borrarla
+    if materia.asignaciones:
+        flash('No se puede eliminar la materia porque tiene docentes asignados.', 'danger')
+        return redirect(url_for('admin.listar_materias'))
+        
+    db.session.delete(materia)
+    db.session.commit()
+    flash('Materia eliminada del sistema.', 'info')
+    return redirect(url_for('admin.listar_materias'))
+
+# ==========================================
+# CRUD DE ASIGNACIONES (Docente - Materia - Paralelo)
+# ==========================================
+
+@admin_bp.route('/asignaciones')
+@login_required
+@role_required('admin')
+def listar_asignaciones():
+    asignaciones = Asignacion.query.all()
+    return render_template('admin/asignaciones/listar.html', asignaciones=asignaciones)
+
+@admin_bp.route('/asignaciones/crear', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def crear_asignacion():
+    form = AsignacionForm()
+    
+    # Llenar los selects con los datos de la BD
+    form.docente_id.choices = [(d.id, f"{d.nombre} {d.apellido}") for d in Docente.query.all()]
+    form.materia_id.choices = [(m.id, m.nombre) for m in Materia.query.all()]
+    form.paralelo_id.choices = [(p.id, p.nombre) for p in Paralelo.query.all()]
+    
+    if form.validate_on_submit():
+        # Verificar si esta asignación ya existe (mismo docente, materia y paralelo)
+        existe = Asignacion.query.filter_by(
+            docente_id=form.docente_id.data,
+            materia_id=form.materia_id.data,
+            paralelo_id=form.paralelo_id.data
+        ).first()
+        
+        if existe:
+            flash('Esta asignación ya existe en el sistema.', 'warning')
+            return redirect(url_for('admin.listar_asignaciones'))
+            
+        nueva_asignacion = Asignacion(
+            docente_id=form.docente_id.data,
+            materia_id=form.materia_id.data,
+            paralelo_id=form.paralelo_id.data
+        )
+        db.session.add(nueva_asignacion)
+        db.session.commit()
+        flash('Asignación creada exitosamente.', 'success')
+        return redirect(url_for('admin.listar_asignaciones'))
+        
+    return render_template('admin/asignaciones/crear.html', form=form)
+@admin_bp.route('/asignaciones/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_asignacion(id):
+    asignacion = Asignacion.query.get_or_404(id)
+    form = AsignacionForm(obj=asignacion)
+    
+    form.docente_id.choices = [(d.id, f"{d.nombre} {d.apellido}") for d in Docente.query.all()]
+    form.materia_id.choices = [(m.id, m.nombre) for m in Materia.query.all()]
+    form.paralelo_id.choices = [(p.id, p.nombre) for p in Paralelo.query.all()]
+    
+    if form.validate_on_submit():
+        asignacion.docente_id = form.docente_id.data
+        asignacion.materia_id = form.materia_id.data
+        asignacion.paralelo_id = form.paralelo_id.data
+        db.session.commit()
+        flash('Asignación actualizada.', 'success')
+        return redirect(url_for('admin.listar_asignaciones'))
+        
+    return render_template('admin/asignaciones/editar.html', form=form, asignacion=asignacion)
+
+@admin_bp.route('/asignaciones/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_asignacion(id):
+    asignacion = Asignacion.query.get_or_404(id)
+    db.session.delete(asignacion)
+    db.session.commit()
+    flash('Asignación eliminada.', 'info')
+    return redirect(url_for('admin.listar_asignaciones'))
+# ==========================================
+# CRUD DE HORARIOS
+# ==========================================
+
+@admin_bp.route('/horarios')
+@login_required
+@role_required('admin')
+def listar_horarios():
+    horarios = Horario.query.order_by(Horario.dia_semana, Horario.hora_inicio).all()
+    return render_template('admin/horarios/listar.html', horarios=horarios)
+
+@admin_bp.route('/horarios/crear', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def crear_horario():
+    form = HorarioForm()
+    
+    # Llenar el select de asignaciones con un texto descriptivo
+    asignaciones = Asignacion.query.all()
+    form.asignacion_id.choices = [
+        (a.id, f"{a.materia.nombre} - {a.paralelo.nombre} (Prof: {a.docente.apellido})") 
+        for a in asignaciones
+    ]
+    
+    if form.validate_on_submit():
+        # Validación básica: hora fin debe ser mayor a hora inicio
+        if form.hora_fin.data <= form.hora_inicio.data:
+            flash('La hora de fin debe ser posterior a la hora de inicio.', 'danger')
+            return render_template('admin/horarios/crear.html', form=form)
+
+        nuevo_horario = Horario(
+            asignacion_id=form.asignacion_id.data,
+            dia_semana=form.dia_semana.data,
+            hora_inicio=form.hora_inicio.data,
+            hora_fin=form.hora_fin.data,
+            aula=form.aula.data
+        )
+        db.session.add(nuevo_horario)
+        db.session.commit()
+        flash('Horario registrado exitosamente.', 'success')
+        return redirect(url_for('admin.listar_horarios'))
+        
+    return render_template('admin/horarios/crear.html', form=form)
+@admin_bp.route('/horarios/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_horario(id):
+    horario = Horario.query.get_or_404(id)
+    form = HorarioForm(obj=horario)
+    
+    asignaciones = Asignacion.query.all()
+    form.asignacion_id.choices = [
+        (a.id, f"{a.materia.nombre} - {a.paralelo.nombre} (Prof: {a.docente.apellido})") 
+        for a in asignaciones
+    ]
+    
+    if form.validate_on_submit():
+        if form.hora_fin.data <= form.hora_inicio.data:
+            flash('La hora de fin debe ser posterior a la hora de inicio.', 'danger')
+            return render_template('admin/horarios/editar.html', form=form, horario=horario)
+
+        horario.asignacion_id = form.asignacion_id.data
+        horario.dia_semana = form.dia_semana.data
+        horario.hora_inicio = form.hora_inicio.data
+        horario.hora_fin = form.hora_fin.data
+        horario.aula = form.aula.data
+        
+        db.session.commit()
+        flash('Horario actualizado correctamente.', 'success')
+        return redirect(url_for('admin.listar_horarios'))
+        
+    return render_template('admin/horarios/editar.html', form=form, horario=horario)
+
+@admin_bp.route('/horarios/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_horario(id):
+    horario = Horario.query.get_or_404(id)
+    db.session.delete(horario)
+    db.session.commit()
+    flash('Horario eliminado.', 'info')
+    return redirect(url_for('admin.listar_horarios'))
