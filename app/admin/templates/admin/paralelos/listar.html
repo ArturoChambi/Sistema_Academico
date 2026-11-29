@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Lista de Paralelos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Lista de Paralelos</h2>
+    <a href="{{ url_for('admin.crear_paralelo') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nuevo Paralelo
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Nivel</th>
+                    <th>Capacidad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in paralelos %}
+                <tr>
+                    <td>{{ p.nombre }}</td>
+                    <td>{{ p.nivel }}</td>
+                    <td>{{ p.capacidad }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.listar_paralelos') }}" class="btn btn-sm btn-primary">Editar (Próximamente)</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No hay paralelos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

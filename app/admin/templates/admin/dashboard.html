@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Panel de Administrador{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="text-primary fw-bold"><i class="bi bi-speedometer2"></i> Panel de Administrador</h2>
+        <hr>
+    </div>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 border-start border-primary border-4 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Estudiantes Registrados</h5>
+                <h2 class="fw-bold mb-0">{{ total_estudiantes }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 border-start border-success border-4 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Paralelos / Cursos</h5>
+                <h2 class="fw-bold mb-0">{{ total_paralelos }}</h2>
+            </div>
+        </div>
+    </div>
+    <!-- Puedes dejar esta tarjeta con 0 por ahora, luego la conectaremos a la BD -->
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 border-start border-warning border-4 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Docentes Activos</h5>
+                <h2 class="fw-bold mb-0">{{ total_docentes }}</h2>
+            </div>
+        </div>
+    </div>
+    <h2 class="fw-bold mb-0">{{ total_materias }}</h2>
+</div>
+
+<a href="{{ url_for('admin.listar_paralelos') }}" class="btn btn-info text-white">
+    <i class="bi bi-building"></i> Gestionar Paralelos
+</a>
+
+<!-- Acciones Rápidas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Acciones Rápidas</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('admin.listar_estudiantes') }}" class="btn btn-primary">
+                        <i class="bi bi-people-fill"></i> Gestionar Estudiantes
+                    </a>
+                    <!-- Estos botones los activaremos en los siguientes pasos -->
+                    <a href="{{ url_for('admin.listar_docentes') }}" class="btn btn-success">
+                     <i class="bi bi-person-video3"></i> Gestionar Docentes
+                    </a>
+                    <a href="{{ url_for('admin.listar_materias') }}" class="btn btn-warning text-dark">
+                    <i class="bi bi-journal-bookmark-fill"></i> Gestionar Materias
+                    </a>    
+                    <a href="#" class="btn btn-secondary disabled">
+                        <i class="bi bi-calendar-week"></i> Gestionar Horarios
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+# Entorno virtual
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables de entorno
+.env
+
+# SQLite 
+instance/
+*.sqlite
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

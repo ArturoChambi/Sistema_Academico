@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Lista de Docentes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Lista de Docentes</h2>
+    <a href="{{ url_for('admin.crear_docente') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nuevo Docente
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Carnet</th>
+                    <th>Nombre Completo</th>
+                    <th>Especialidad</th>
+                    <th>Teléfono</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in docentes %}
+                <tr>
+                    <td>{{ doc.carnet_identidad }}</td>
+                    <td>{{ doc.nombre }} {{ doc.apellido }}</td>
+                    <td>{{ doc.especialidad or 'No especificada' }}</td>
+                    <td>{{ doc.telefono or '-' }}</td>
+                    <td>
+                        <!-- El botón de editar lo crearemos después -->
+                        <button class="btn btn-sm btn-primary" disabled>Editar</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No hay docentes registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

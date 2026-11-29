@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Lista de Materias{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Lista de Materias</h2>
+    <a href="{{ url_for('admin.crear_materia') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nueva Materia
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mat in materias %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ mat.codigo }}</span></td>
+                    <td>{{ mat.nombre }}</td>
+                    <td>{{ mat.descripcion or '-' }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" disabled>Editar</button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No hay materias registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
