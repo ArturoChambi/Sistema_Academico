@@ -2,12 +2,76 @@
 {% block title %}Panel de Docente{% endblock %}
 
 {% block content %}
-<div class="row">
+<div class="row mb-4">
     <div class="col-12">
-        <h2 class="text-primary fw-bold"><i class="bi bi-person-workspace"></i> Panel de Docente</h2>
+        <h2 class="text-success fw-bold"><i class="bi bi-person-workspace"></i> Bienvenido, Prof. {{ docente.nombre }} {{ docente.apellido }}</h2>
+        <p class="text-muted">Especialidad: {{ docente.especialidad or 'No registrada' }} | Carnet: {{ docente.carnet_identidad }}</p>
         <hr>
-        <div class="alert alert-info">
-            Bienvenido, aquí podrás ver tus materias asignadas y tu horario.
+    </div>
+</div>
+
+<div class="row">
+    <!-- Columna de Materias Asignadas -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-journal-check"></i> Mis Materias y Cursos</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for asig in asignaciones %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">{{ asig.materia.nombre }}</h6>
+                            <small class="text-muted"><i class="bi bi-people-fill"></i> Curso: {{ asig.paralelo.nombre }}</small>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">{{ asig.materia.codigo }}</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center text-muted py-4">
+                        No tienes materias asignadas aún.
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna de Horario -->
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Mi Horario Semanal</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Día</th>
+                            <th>Hora</th>
+                            <th>Materia / Curso</th>
+                            <th>Aula</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hor in horarios %}
+                        <tr>
+                            <td><span class="badge bg-primary">{{ hor.dia_semana }}</span></td>
+                            <td>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</td>
+                            <td>
+                                {{ hor.asignacion.materia.nombre }}<br>
+                                <small class="text-muted">{{ hor.asignacion.paralelo.nombre }}</small>
+                            </td>
+                            <td>{{ hor.aula or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No tienes horarios asignados.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
