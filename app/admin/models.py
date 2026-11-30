@@ -56,3 +56,19 @@ class Inscripcion(db.Model):
     estudiante = db.relationship('Estudiante', back_populates='inscripciones')
     materia = db.relationship('Materia', back_populates='inscripciones')
     asistencias = db.relationship('Asistencia', back_populates='inscripcion', lazy=True)
+
+class Calificacion(db.Model):
+    __tablename__ = 'calificaciones'
+    id = db.Column(db.Integer, primary_key=True)
+    
+    # Relaciones
+    estudiante_id = db.Column(db.Integer, db.ForeignKey('estudiantes.id'), nullable=False)
+    materia_id = db.Column(db.Integer, db.ForeignKey('materias.id'), nullable=False)
+    
+    # Datos de la nota
+    nota = db.Column(db.Float, nullable=False) # Ej: 85.5
+    observacion = db.Column(db.String(200), nullable=True) # Ej: "Excelente participación"
+    
+    # Relaciones de vuelta (para acceder fácilmente desde el objeto)
+    estudiante = db.relationship('Estudiante', backref='calificaciones')
+    materia = db.relationship('Materia', backref='calificaciones')
