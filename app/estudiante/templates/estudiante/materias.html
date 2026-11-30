@@ -2,14 +2,64 @@
 {% block title %}Mis Materias{% endblock %}
 
 {% block content %}
-<div class="row">
+<div class="row mb-4">
     <div class="col-12">
-        <h2 class="text-primary fw-bold"><i class="bi bi-book"></i> Mis Materias</h2>
+        <h2 class="text-primary fw-bold"><i class="bi bi-book"></i> Mis Materias Inscritas</h2>
         <hr>
-        <div class="alert alert-success">
-            Aquí se listarán todas las materias en las que estás inscrito.
+        <div class="alert alert-info">
+            Aquí puedes ver el listado de las materias en las que estás inscrito este semestre.
         </div>
-        <!-- Aquí iría tu tabla de materias -->
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 table-responsive">
+        <!-- Aquí empieza la tabla -->
+        <table class="table table-bordered table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Nombre de la Materia</th>
+                    <th>Docente</th>
+                    <th>Horario</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Fila 1 -->
+                <tr>
+                    <td>1</td>
+                    <td>Matemáticas Discretas</td>
+                    <td>Ing. Juan Pérez</td>
+                    <td>Lunes 08:00 - 10:00</td>
+                    <td><span class="badge bg-success">Inscrito</span></td>
+                </tr>
+                <!-- Fila 2 -->
+                <tr>
+                    <td>2</td>
+                    <td>Programación Web</td>
+                    <td>Lic. María Gómez</td>
+                    <td>Martes 10:00 - 12:00</td>
+                    <td><span class="badge bg-success">Inscrito</span></td>
+                </tr>
+                <!-- Fila 3 -->
+                <tr>
+                    <td>3</td>
+                    <td>Base de Datos II</td>
+                    <td>Ing. Carlos Ruiz</td>
+                    <td>Miércoles 14:00 - 16:00</td>
+                    <td><span class="badge bg-success">Inscrito</span></td>
+                </tr>
+                <!-- Fila 4 -->
+                <tr>
+                    <td>4</td>
+                    <td>Redes de Computadoras</td>
+                    <td>Ing. Ana López</td>
+                    <td>Jueves 08:00 - 10:00</td>
+                    <td><span class="badge bg-success">Inscrito</span></td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}
