@@ -2,13 +2,33 @@
 {% block title %}Panel de Estudiante{% endblock %}
 
 {% block content %}
-<div class="row">
+
+<div class="row mb-4">
     <div class="col-12">
-        <h2 class="text-primary fw-bold"><i class="bi bi-journal-bookmark-fill"></i> Panel de Estudiante</h2>
+      <h2 class="text-primary fw-bold"><i class="bi bi-journal-bookmark-fill"></i> Panel de Estudiante</h2>
         <hr>
         <div class="alert alert-info">
-            Bienvenido, aquí podrás ver tus materias y tu horario.
+            ¡Bienvenido! Aquí podrás gestionar tu información académica.
         </div>
     </div>
 </div>
+
+<div class="col-md-4 mb-3">
+    <div class="card shadow-sm">
+        <div class="card-body text-center">
+            <i class="bi bi-calendar-week fs-1 text-success"></i>
+            <h5 class="card-title mt-2">Mi Horario</h5>
+            <p class="card-text text-muted">Consulta los horarios de tus clases.</p>
+            <a href="#" class="btn btn-outline-success btn-sm">Ver Horario</a>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
 {% endblock %}
