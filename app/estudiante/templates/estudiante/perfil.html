@@ -1,1 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Mi Perfil{% endblock %}
 
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="text-info fw-bold"><i class="bi bi-person-badge"></i> Mi Perfil de Estudiante</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 text-center mb-4">
+        <!-- Icono de perfil grande -->
+        <div class="card shadow-sm p-4">
+            <i class="bi bi-person-circle text-secondary" style="font-size: 8rem;"></i>
+            <h4 class="mt-3">Estudiante Ejemplo</h4>
+            <p class="text-muted">Rol: Estudiante</p>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Datos Personales</h5>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Nombre(s)</label>
+                            <input type="text" class="form-control" value="Juan" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Apellido(s)</label>
+                            <input type="text" class="form-control" value="Pérez" readonly>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Carnet de Identidad</label>
+                            <input type="text" class="form-control" value="12345678" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Correo Electrónico</label>
+                            <input type="email" class="form-control" value="juan.perez@correo.com" readonly>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Fecha de Nacimiento</label>
+                            <input type="date" class="form-control" value="2000-01-01" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Paralelo</label>
+                            <input type="text" class="form-control" value="A" readonly>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
