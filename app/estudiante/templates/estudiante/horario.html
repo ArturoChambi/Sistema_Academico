@@ -1,1 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Mi Horario{% endblock %}
 
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="text-success fw-bold"><i class="bi bi-calendar-week"></i> Mi Horario de Clases</h2>
+        <hr>
+        <div class="alert alert-success">
+            Aquí puedes consultar los horarios de tus clases para el semestre actual.
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 table-responsive">
+        <table class="table table-bordered table-hover text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Hora</th>
+                    <th>Lunes</th>
+                    <th>Martes</th>
+                    <th>Miércoles</th>
+                    <th>Jueves</th>
+                    <th>Viernes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold">08:00 - 10:00</td>
+                    <td>Matemáticas</td>
+                    <td>Física</td>
+                    <td>Matemáticas</td>
+                    <td>Química</td>
+                    <td>Historia</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold">10:00 - 12:00</td>
+                    <td>Programación</td>
+                    <td>Base de Datos</td>
+                    <td>Programación</td>
+                    <td>Redes</td>
+                    <td>Inglés</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold">14:00 - 16:00</td>
+                    <td>Literatura</td>
+                    <td>Educación Física</td>
+                    <td>Literatura</td>
+                    <td>Arte</td>
+                    <td>Libre</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
