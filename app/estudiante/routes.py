@@ -15,3 +15,15 @@ def dashboard():
 @role_required('estudiante')
 def materias():
     return render_template('estudiante/materias.html')
+
+@estudiante_bp.route('/horario')
+@login_required
+@role_required('estudiante')
+def horario():
+    return render_template('estudiante/horario.html')
+
+@estudiante_bp.route('/perfil')
+@login_required
+@role_required('estudiante')
+def perfil():
+    return render_template('estudiante/perfil.html')
