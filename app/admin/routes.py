@@ -1,38 +1,52 @@
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_required
 from app.admin import admin_bp
-# AQUÍ ESTÁ LA CORRECCIÓN: Agregamos ParaleloForm
-from app.admin.forms import EstudianteForm, ParaleloForm 
 from app.utils.decorators import role_required
 from app.extensions import db
 from app.estudiante.models import Estudiante
 from app.auth.models import Usuario, Rol
-from app.admin.models import Paralelo
-from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm
 from app.docente.models import Docente
-from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm, MateriaForm
-from app.admin.models import Paralelo, Materia
-from app.admin.forms import EstudianteForm, ParaleloForm, DocenteForm, MateriaForm, AsignacionForm
-from app.admin.models import Paralelo, Materia, Asignacion 
 from app.admin.forms import (EstudianteForm, ParaleloForm, DocenteForm, 
                              MateriaForm, AsignacionForm, HorarioForm)
 from app.admin.models import Paralelo, Materia, Asignacion, Horario
-
+from sqlalchemy import func
 @admin_bp.route('/dashboard')
 @login_required
 @role_required('admin')
 def dashboard():
-   
+      # 1. Contadores básicos
     total_estudiantes = Estudiante.query.count()
     total_paralelos = Paralelo.query.count()
     total_docentes = Docente.query.count()
     total_materias = Materia.query.count()
+     # 2. Gráfico: Estudiantes por Paralelo
+    query_paralelos = db.session.query(
+        Paralelo.nombre, 
+        func.count(Estudiante.id)
+    ).outerjoin(Estudiante, Paralelo.id == Estudiante.paralelo_id)\
+     .group_by(Paralelo.nombre).all()
+     
+    labels_paralelos = [row[0] for row in query_paralelos]
+    data_paralelos = [row[1] for row in query_paralelos]
+   # 3. Gráfico: Carga Docente (Materias asignadas)
+    query_docentes = db.session.query(
+        Docente.apellido,
+        func.count(Asignacion.id)
+    ).outerjoin(Asignacion, Docente.id == Asignacion.docente_id)\
+     .group_by(Docente.apellido).all()
+     
+    labels_docentes = [row[0] for row in query_docentes]
+    data_docentes = [row[1] for row in query_docentes]
     
     return render_template('admin/dashboard.html', 
                            total_estudiantes=total_estudiantes,
                            total_paralelos=total_paralelos,
                            total_docentes=total_docentes,
-                           total_materias=total_materias)
+                           total_materias=total_materias,
+                           labels_paralelos=labels_paralelos,
+                           data_paralelos=data_paralelos,
+                           labels_docentes=labels_docentes,
+                           data_docentes=data_docentes)
 
 # ==========================================
 # CRUD DE ESTUDIANTES
