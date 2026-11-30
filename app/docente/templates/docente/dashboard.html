@@ -2,71 +2,75 @@
 {% block title %}Panel de Docente{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
         <h2 class="text-success fw-bold"><i class="bi bi-person-workspace"></i> Bienvenido, Prof. {{ docente.nombre }} {{ docente.apellido }}</h2>
-        <p class="text-muted">Especialidad: {{ docente.especialidad or 'No registrada' }} | Carnet: {{ docente.carnet_identidad }}</p>
-        <hr>
+        <p class="text-muted">Especialidad: {{ docente.especialidad or 'No registrada' }}</p>
     </div>
+    <a href="{{ url_for('docente.crear_calificacion') }}" class="btn btn-success"><i class="bi bi-pencil-square"></i> Poner Calificación</a>
 </div>
+<hr>
 
 <div class="row">
-    <!-- Columna de Materias Asignadas -->
-    <div class="col-md-5 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="bi bi-journal-check"></i> Mis Materias y Cursos</h5>
-            </div>
-            <div class="card-body p-0">
-                <ul class="list-group list-group-flush">
-                    {% for asig in asignaciones %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                        <div>
-                            <h6 class="mb-1 fw-bold text-dark">{{ asig.materia.nombre }}</h6>
-                            <small class="text-muted"><i class="bi bi-people-fill"></i> Curso: {{ asig.paralelo.nombre }}</small>
-                        </div>
-                        <span class="badge bg-secondary rounded-pill">{{ asig.materia.codigo }}</span>
-                    </li>
-                    {% else %}
-                    <li class="list-group-item text-center text-muted py-4">
-                        No tienes materias asignadas aún.
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    <!-- Columna de Horario -->
-    <div class="col-md-7 mb-4">
+    <!-- Horario (Columna Izquierda) -->
+    <div class="col-md-6 mb-4">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-dark text-white">
                 <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Mi Horario Semanal</h5>
             </div>
             <div class="card-body p-0">
+                <!-- (Tu tabla de horarios existente aquí) -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Mis Materias (Columna Derecha) -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-journal-check"></i> Mis Materias</h5>
+            </div>
+            <div class="card-body p-0">
+                <!-- (Tu lista de asignaciones existente aquí) -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLA NUEVA: Calificaciones Registradas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Calificaciones Registradas</h5>
+            </div>
+            <div class="card-body p-0">
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Día</th>
-                            <th>Hora</th>
-                            <th>Materia / Curso</th>
-                            <th>Aula</th>
+                            <th>Estudiante</th>
+                            <th>Materia</th>
+                            <th>Nota</th>
+                            <th>Observación</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for hor in horarios %}
+                        {% for cal in calificaciones %}
                         <tr>
-                            <td><span class="badge bg-primary">{{ hor.dia_semana }}</span></td>
-                            <td>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</td>
+                            <td>{{ cal.estudiante.nombre }} {{ cal.estudiante.apellido }}</td>
+                            <td>{{ cal.materia.nombre }}</td>
                             <td>
-                                {{ hor.asignacion.materia.nombre }}<br>
-                                <small class="text-muted">{{ hor.asignacion.paralelo.nombre }}</small>
+                                {% if cal.nota >= 51 %}
+                                    <span class="badge bg-success">{{ cal.nota }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ cal.nota }}</span>
+                                {% endif %}
                             </td>
-                            <td>{{ hor.aula or '-' }}</td>
+                            <td>{{ cal.observacion or '-' }}</td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-4">No tienes horarios asignados.</td>
+                            <td colspan="4" class="text-center text-muted py-3">No has registrado calificaciones aún.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
