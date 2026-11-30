@@ -482,7 +482,49 @@ def editar_horario(id):
 @role_required('admin')
 def eliminar_horario(id):
     horario = Horario.query.get_or_404(id)
+
+  
     db.session.delete(horario)
     db.session.commit()
     flash('Horario eliminado.', 'info')
     return redirect(url_for('admin.listar_horarios'))
+
+# ==========================================
+# CRUD DE PARALELO
+# ==========================================
+@admin_bp.route('/paralelos/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_paralelo(id):
+    paralelo = Paralelo.query.get_or_404(id)
+    form = ParaleloForm(obj=paralelo)
+    
+    if form.validate_on_submit():
+        paralelo.nombre = form.nombre.data
+        paralelo.nivel = form.nivel.data
+        paralelo.capacidad = int(form.capacidad.data)
+        
+        db.session.commit()
+        flash('Paralelo actualizado correctamente.', 'success')
+        return redirect(url_for('admin.listar_paralelos'))
+        
+    return render_template('admin/paralelos/editar.html', form=form, paralelo=paralelo)
+
+@admin_bp.route('/paralelos/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_paralelo(id):
+    paralelo = Paralelo.query.get_or_404(id)
+    
+    # Verificamos que no tenga estudiantes asignados antes de borrarlo
+    if paralelo.estudiantes:
+        flash('No se puede eliminar el paralelo porque tiene estudiantes inscritos.', 'danger')
+        return redirect(url_for('admin.listar_paralelos'))
+        
+    db.session.delete(paralelo)
+    db.session.commit()
+    flash('Paralelo eliminado del sistema.', 'info')
+    return redirect(url_for('admin.listar_paralelos'))
+
+
+
