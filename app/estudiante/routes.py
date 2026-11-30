@@ -8,3 +8,10 @@ from app.utils.decorators import role_required
 @role_required('estudiante')
 def dashboard():
     return render_template('estudiante/dashboard.html')
+
+
+@estudiante_bp.route('/materias')
+@login_required
+@role_required('estudiante')
+def materias():
+    return render_template('estudiante/materias.html')
