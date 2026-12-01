@@ -2,65 +2,71 @@
 {% block title %}Inicio - Sistema Académico{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<div class="p-5 mb-5 bg-white rounded-4 shadow-sm text-center position-relative overflow-hidden">
-    <!-- Adorno de fondo -->
-    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(13,110,253,0.05) 0%, rgba(255,255,255,0) 100%); z-index: 0;"></div>
+<!-- Hero Section con Imagen de Fondo -->
+<div class="position-relative overflow-hidden rounded-4 shadow-lg mb-5" style="min-height: 500px;">
+    <!-- Imagen de fondo -->
+    <img src="{{ url_for('static', filename='img/colegio.jpg') }}" 
+         class="position-absolute w-100 h-100 object-fit-cover" 
+         alt="Colegio" 
+         style="z-index: 0;">
     
-    <div class="position-relative" style="z-index: 1;">
-        <h1 class="display-4 fw-bold text-primary mb-3">
-            <i class="bi bi-mortarboard-fill"></i> Bienvenido al Sistema Académico
-        </h1>
-        <p class="fs-5 text-muted mx-auto mb-4" style="max-width: 700px;">
-            La plataforma integral para la gestión de estudiantes, docentes, horarios y calificaciones de nuestro colegio.
+    <!-- Capa oscura para que el texto resalte -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.65; z-index: 1;"></div>
+    
+    <!-- Contenido del Hero -->
+    <div class="position-relative text-center text-white d-flex flex-column justify-content-center align-items-center h-100 py-5 px-3" style="z-index: 2; min-height: 500px;">
+        <i class="bi bi-mortarboard-fill display-1 mb-3 text-warning"></i>
+        <h1 class="display-4 fw-bold mb-3">Bienvenido al Sistema Académico</h1>
+        <p class="fs-5 mb-4 mx-auto" style="max-width: 700px;">
+            Plataforma integral para la gestión educativa de nuestra institución. Accede a tus horarios, calificaciones y recursos en un solo lugar.
         </p>
         
         {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5 py-3 shadow">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-warning btn-lg px-5 py-3 shadow fw-bold text-dark rounded-pill">
                 <i class="bi bi-box-arrow-in-right"></i> Ingresar al Sistema
             </a>
         {% else %}
-            <a href="{{ url_for('main.index') }}" class="btn btn-success btn-lg px-5 py-3 shadow">
-                Ir a mi Panel
+            <a href="#" class="btn btn-success btn-lg px-5 py-3 shadow fw-bold rounded-pill">
+                <i class="bi bi-speedometer2"></i> Ir a mi Panel
             </a>
         {% endif %}
     </div>
 </div>
 
 <!-- Tarjetas de Características -->
-<div class="row text-center mt-5 g-4">
+<div class="row text-center g-4 mb-5">
     <div class="col-md-4">
-        <div class="card h-100 p-4 shadow-sm">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
             <div class="card-body">
-                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                    <i class="bi bi-people-fill display-5"></i>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 90px; height: 90px;">
+                    <i class="bi bi-people-fill display-4"></i>
                 </div>
-                <h4 class="fw-bold">Estudiantes</h4>
-                <p class="text-muted">Acceso seguro a sus horarios de clase, materias y calificaciones en tiempo real.</p>
+                <h4 class="fw-bold text-dark">Para Estudiantes</h4>
+                <p class="text-muted">Consulta tus horarios de clase, materias inscritas y revisa tus calificaciones en tiempo real.</p>
             </div>
         </div>
     </div>
     
     <div class="col-md-4">
-        <div class="card h-100 p-4 shadow-sm">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
             <div class="card-body">
-                <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                    <i class="bi bi-person-video3 display-5"></i>
+                <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 90px; height: 90px;">
+                    <i class="bi bi-person-video3 display-4"></i>
                 </div>
-                <h4 class="fw-bold">Docentes</h4>
-                <p class="text-muted">Gestión de sus cursos, configuración de ponderaciones y registro de notas.</p>
+                <h4 class="fw-bold text-dark">Para Docentes</h4>
+                <p class="text-muted">Gestiona tus cursos, configura tus criterios de evaluación y registra las notas de tus estudiantes.</p>
             </div>
         </div>
     </div>
     
     <div class="col-md-4">
-        <div class="card h-100 p-4 shadow-sm">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
             <div class="card-body">
-                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                    <i class="bi bi-shield-lock-fill display-5"></i>
+                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 90px; height: 90px;">
+                    <i class="bi bi-shield-lock-fill display-4"></i>
                 </div>
-                <h4 class="fw-bold">Administración</h4>
-                <p class="text-muted">Control total del sistema, gestión de usuarios, paralelos y estadísticas generales.</p>
+                <h4 class="fw-bold text-dark">Administración</h4>
+                <p class="text-muted">Control total del sistema. Gestiona usuarios, paralelos, asignaciones y visualiza estadísticas generales.</p>
             </div>
         </div>
     </div>
