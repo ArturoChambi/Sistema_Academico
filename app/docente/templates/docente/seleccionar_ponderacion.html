@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Seleccionar Evaluación{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Seleccionar Evaluación para Calificar</h4>
+            </div>
+            <div class="card-body">
+                {% if ponderaciones %}
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label">Elige la evaluación:</label>
+                        <select name="ponderacion_id" class="form-select" required>
+                            <option value="">-- Selecciona una opción --</option>
+                            {% for p in ponderaciones %}
+                            <option value="{{ p.id }}">{{ p.asignacion.materia.nombre }} ({{ p.asignacion.paralelo.nombre }}) - {{ p.nombre_evaluacion }} [{{ p.porcentaje }}%]</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ir a Calificar</button>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">Aún no has configurado ponderaciones. Ve a "Configurar Ponderaciones" primero.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

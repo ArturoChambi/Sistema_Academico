@@ -1,4 +1,4 @@
-from flask import render_template, flash, redirect, url_for
+from flask import render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from app.docente import docente_bp
 from app.utils.decorators import role_required
@@ -6,6 +6,7 @@ from app.extensions import db
 from app.admin.models import Asignacion, Horario, Calificacion, Ponderacion
 from app.docente.forms import CalificacionForm, PonderacionForm
 from app.estudiante.models import Estudiante
+
 @docente_bp.route('/dashboard')
 @login_required
 @role_required('docente')
@@ -30,54 +31,63 @@ def dashboard():
                            horarios=horarios,
                            calificaciones=calificaciones)
 
-@docente_bp.route('/calificaciones/crear', methods=['GET', 'POST'])
+@docente_bp.route('/calificaciones/seleccionar', methods=['GET', 'POST'])
 @login_required
 @role_required('docente')
-def crear_calificacion():
-    form = CalificacionForm()
+def seleccionar_ponderacion():
     docente = current_user.docente
-    
-    # 1. Buscamos las asignaciones del docente
     asignaciones = Asignacion.query.filter_by(docente_id=docente.id).all()
-    
-    # 2. Llenar select de estudiantes (solo de sus paralelos)
-    paralelos_ids = [a.paralelo_id for a in asignaciones]
-    estudiantes = Estudiante.query.filter(Estudiante.paralelo_id.in_(paralelos_ids)).all() if paralelos_ids else []
-    form.estudiante_id.choices = [(e.id, f"{e.nombre} {e.apellido} ({e.paralelo.nombre})") for e in estudiantes]
-    
-    # 3. Llenar select de ponderaciones (solo las de sus asignaciones)
     asignacion_ids = [a.id for a in asignaciones]
+    
     ponderaciones = Ponderacion.query.filter(Ponderacion.asignacion_id.in_(asignacion_ids)).all() if asignacion_ids else []
-    # Mostramos "Materia - Evaluacion (Porcentaje)"
-    form.ponderacion_id.choices = [
-        (p.id, f"{p.asignacion.materia.nombre} - {p.nombre_evaluacion} ({p.porcentaje}%)") 
-        for p in ponderaciones
-    ]
-
-    if form.validate_on_submit():
-        # Verificamos si ya existe una nota para ese estudiante en esa ponderación
-        nota_existente = Calificacion.query.filter_by(
-            estudiante_id=form.estudiante_id.data,
-            ponderacion_id=form.ponderacion_id.data
-        ).first()
+    
+    if request.method == 'POST':
+        ponderacion_id = request.form.get('ponderacion_id')
+        return redirect(url_for('docente.calificar_masivo', ponderacion_id=ponderacion_id))
         
-        if nota_existente:
-            nota_existente.nota = form.nota.data
-            flash('Calificación actualizada correctamente.', 'success')
-        else:
-            nueva_nota = Calificacion(
-                estudiante_id=form.estudiante_id.data,
-                ponderacion_id=form.ponderacion_id.data,
-                nota=form.nota.data
-            )
-            db.session.add(nueva_nota)
-            flash('Calificación registrada correctamente.', 'success')
-            
+    return render_template('docente/seleccionar_ponderacion.html', ponderaciones=ponderaciones)
+
+@docente_bp.route('/calificaciones/masivo/<int:ponderacion_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('docente')
+def calificar_masivo(ponderacion_id):
+    ponderacion = Ponderacion.query.get_or_404(ponderacion_id)
+    asignacion = ponderacion.asignacion
+    
+    # Buscamos a todos los estudiantes del paralelo de esta asignación
+    estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
+    
+    if request.method == 'POST':
+        # Guardamos las notas que vienen de la tabla
+        for est in estudiantes:
+            nota_valor = request.form.get(f'nota_{est.id}')
+            if nota_valor:
+                # Verificamos si ya existe la nota
+                calificacion = Calificacion.query.filter_by(
+                    estudiante_id=est.id, 
+                    ponderacion_id=ponderacion.id
+                ).first()
+                
+                if calificacion:
+                    calificacion.nota = float(nota_valor)
+                else:
+                    nueva_cal = Calificacion(
+                        estudiante_id=est.id,
+                        ponderacion_id=ponderacion.id,
+                        nota=float(nota_valor)
+                    )
+                    db.session.add(nueva_cal)
         db.session.commit()
+        flash('Notas guardadas exitosamente.', 'success')
         return redirect(url_for('docente.dashboard'))
 
-    return render_template('docente/crear_calificacion.html', form=form)
-
+    # Para mostrarlas en la tabla, armamos un diccionario de notas existentes
+    notas_existentes = {c.estudiante_id: c.nota for c in ponderacion.calificaciones}
+    
+    return render_template('docente/calificar_masivo.html', 
+                           ponderacion=ponderacion, 
+                           estudiantes=estudiantes, 
+                           notas_existentes=notas_existentes)
 
 
 @docente_bp.route('/ponderaciones', methods=['GET', 'POST'])
