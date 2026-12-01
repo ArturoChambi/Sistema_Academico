@@ -36,6 +36,7 @@
             </div>
             <div class="card-body p-0">
                 <form method="POST">
+                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="asignacion_id" value="{{ asignacion_seleccionada }}">
                     
                     <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
