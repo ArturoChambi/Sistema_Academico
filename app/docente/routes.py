@@ -10,6 +10,9 @@ from app.estudiante.models import Estudiante
 @docente_bp.route('/dashboard')
 @login_required
 @role_required('docente')
+@docente_bp.route('/dashboard')
+@login_required
+@role_required('docente')
 def dashboard():
     docente = current_user.docente
     if not docente:
@@ -23,20 +26,43 @@ def dashboard():
         horarios = Horario.query.filter(Horario.asignacion_id.in_(asignacion_ids))\
                                 .order_by(Horario.dia_semana, Horario.hora_inicio).all()
 
-    # Traemos las calificaciones del docente
+    # NUEVA LÓGICA: Agrupar calificaciones por estudiante y calcular nota final
+    calificaciones_agrupadas = []
     if asignaciones:
         asignacion_ids = [a.id for a in asignaciones]
-        calificaciones = Calificacion.query.join(Ponderacion).filter(
+        
+        # Buscamos todas las calificaciones del docente
+        todas_las_notas = Calificacion.query.join(Ponderacion).filter(
             Ponderacion.asignacion_id.in_(asignacion_ids)
         ).all()
-    else:
-        calificaciones = []
+        
+        # Agrupamos usando un diccionario por (Estudiante, Asignación)
+        agrupado = {}
+        for c in todas_las_notas:
+            key = (c.estudiante.id, c.ponderacion.asignacion_id)
+            
+            if key not in agrupado:
+                agrupado[key] = {
+                    'estudiante': c.estudiante,
+                    'materia': c.ponderacion.asignacion.materia.nombre,
+                    'notas': {},
+                    'nota_final': 0.0
+                }
+            
+            # Guardamos la nota de esta ponderación
+            agrupado[key]['notas'][c.ponderacion.nombre_evaluacion] = c.nota
+            
+            # Calculamos el promedio ponderado acumulado
+            agrupado[key]['nota_final'] += (c.nota * c.ponderacion.porcentaje / 100)
+
+        # Convertimos el diccionario a una lista para pasarlo al HTML
+        calificaciones_agrupadas = list(agrupado.values())
 
     return render_template('docente/dashboard.html', 
                            docente=docente, 
                            asignaciones=asignaciones, 
                            horarios=horarios,
-                           calificaciones=calificaciones)
+                           calificaciones=calificaciones_agrupadas)
 
 @docente_bp.route('/ponderaciones', methods=['GET', 'POST'])
 @login_required
