@@ -61,13 +61,15 @@ class Calificacion(db.Model):
     __tablename__ = 'calificaciones'
     id = db.Column(db.Integer, primary_key=True)
     
-    estudiante_id = db.Column(db.Integer, db.ForeignKey('estudiantes.id'), nullable=False)
-    ponderacion_id = db.Column(db.Integer, db.ForeignKey('ponderaciones.id'), nullable=False)
+    # Agregamos ondelete='CASCADE' aquí:
+    estudiante_id = db.Column(db.Integer, db.ForeignKey('estudiantes.id', ondelete='CASCADE'), nullable=False)
+    ponderacion_id = db.Column(db.Integer, db.ForeignKey('ponderaciones.id', ondelete='CASCADE'), nullable=False)
     
     nota = db.Column(db.Float, nullable=False)
     
     estudiante = db.relationship('Estudiante', backref='calificaciones')
-    ponderacion = db.relationship('Ponderacion', backref='calificaciones')
+    # Agregamos cascade="all, delete-orphan" aquí:
+    ponderacion = db.relationship('Ponderacion', backref=db.backref('calificaciones', cascade="all, delete-orphan"))
 class Ponderacion(db.Model):
     __tablename__ = 'ponderaciones'
     id = db.Column(db.Integer, primary_key=True)
