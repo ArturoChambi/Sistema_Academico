@@ -9,36 +9,53 @@ from app.admin.models import Asignacion, Horario, Ponderacion, Calificacion
 @login_required
 @role_required('estudiante')
 def dashboard():
-    # Buscamos el perfil del estudiante asociado al usuario logueado
     estudiante = current_user.estudiante
     
-    # Si por alguna razón el usuario no tiene perfil de estudiante, lo devolvemos
     if not estudiante:
         flash('No se encontró un perfil de estudiante para esta cuenta.', 'danger')
         return redirect(url_for('auth.logout'))
 
     horarios = []
-    ponderaciones = []
+    ponderaciones_por_materia = {}
     
-    # Si el estudiante tiene un paralelo asignado, buscamos sus datos académicos
     if estudiante.paralelo_id:
-        # 1. Buscamos las asignaciones de su paralelo
         asignaciones = Asignacion.query.filter_by(paralelo_id=estudiante.paralelo_id).all()
         asignacion_ids = [a.id for a in asignaciones]
         
         if asignacion_ids:
-            # 2. Buscamos los horarios de esas asignaciones
+            # 1. Horarios
             horarios = Horario.query.filter(Horario.asignacion_id.in_(asignacion_ids))\
                                     .order_by(Horario.dia_semana, Horario.hora_inicio).all()
             
-            # 3. Buscamos las ponderaciones de esas asignaciones
-            ponderaciones = Ponderacion.query.filter(Ponderacion.asignacion_id.in_(asignacion_ids)).all()
+            # 2. Ponderaciones (para las columnas dinámicas)
+            for asig in asignaciones:
+                ponderaciones_por_materia[asig.id] = Ponderacion.query.filter_by(asignacion_id=asig.id).all()
 
-    # 4. Buscamos las notas del estudiante (con la nueva estructura)
-    mis_notas = Calificacion.query.filter_by(estudiante_id=estudiante.id).all()
+    # 3. Notas del estudiante agrupadas y con promedio final
+    mis_notas_agrupadas = []
+    
+    # Buscamos todas las calificaciones de este estudiante
+    todas_mis_notas = Calificacion.query.filter_by(estudiante_id=estudiante.id).all()
+    
+    agrupado = {}
+    for c in todas_mis_notas:
+        asignacion_id = c.ponderacion.asignacion_id
+        
+        if asignacion_id not in agrupado:
+            agrupado[asignacion_id] = {
+                'materia': c.ponderacion.asignacion.materia.nombre,
+                'asignacion_id': asignacion_id,
+                'notas': {}, # {ponderacion_id: nota}
+                'nota_final': 0.0
+            }
+        
+        agrupado[asignacion_id]['notas'][c.ponderacion.id] = c.nota
+        agrupado[asignacion_id]['nota_final'] += (c.nota * c.ponderacion.porcentaje / 100)
+
+    mis_notas_agrupadas = list(agrupado.values())
 
     return render_template('estudiante/dashboard.html', 
                            estudiante=estudiante, 
                            horarios=horarios,
-                           ponderaciones=ponderaciones,
-                           mis_notas=mis_notas)
+                           ponderaciones_por_materia=ponderaciones_por_materia,
+                           mis_notas=mis_notas_agrupadas)

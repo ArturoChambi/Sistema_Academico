@@ -87,59 +87,60 @@
 </div>
 
 <!-- TABLA DE CALIFICACIONES REGISTRADAS (TIPO PLANILLA) -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Planilla de Calificaciones</h5>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                    <table class="table table-bordered table-hover mb-0 align-middle">
-                        <thead class="table-dark sticky-top">
-                            <tr>
-                                <th>Estudiante</th>
-                                <th>Materia</th>
-                                <!-- Columnas para las ponderaciones -->
-                                <th class="text-center">Tareas</th>
-                                <th class="text-center">Prácticas</th>
-                                <th class="text-center">Ex. Parcial</th>
-                                <th class="text-center">Ex. Final</th>
-                                <!-- Columna para la Nota Final -->
-                                <th class="text-center bg-success text-white">Nota Final</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for cal in calificaciones %}
-                            <tr>
-                                <td class="fw-bold">{{ cal.estudiante.nombre }} {{ cal.estudiante.apellido }}</td>
-                                <td>{{ cal.materia }}</td>
-                                
-                                <!-- Mostramos las notas por columna (con default si no existe) -->
-                                <td class="text-center">{{ cal.notas.get('Tareas', '-') }}</td>
-                                <td class="text-center">{{ cal.notas.get('Practicas', '-') }}</td>
-                                <td class="text-center">{{ cal.notas.get('Examenes Parciales', '-') }}</td>
-                                <td class="text-center">{{ cal.notas.get('Examen Final', '-') }}</td>
-                                
-                                <!-- Nota final calculada -->
-                                <td class="text-center fw-bold">
-                                    {% if cal.nota_final >= 51 %}
-                                        <span class="badge bg-success fs-6">{{ "%.2f"|format(cal.nota_final) }}</span>
-                                    {% else %}
-                                        <span class="badge bg-danger fs-6">{{ "%.2f"|format(cal.nota_final) }}</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
+<div class="card-body p-0">
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table class="table table-bordered table-hover mb-0 align-middle text-center">
+            <thead class="table-dark sticky-top">
+                <tr>
+                    <th class="text-start">Estudiante</th>
+                    <th class="text-start">Materia</th>
+                    
+                    <!-- Columnas dinámicas -->
+                    {% if calificaciones %}
+                        {% set asig_id = calificaciones[0].asignacion_id %}
+                        {% set ponderaciones = ponderaciones_por_materia.get(asig_id, []) %}
+                        {% for pond in ponderaciones %}
+                            <th>{{ pond.nombre_evaluacion }} ({{ pond.porcentaje }}%)</th>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <th class="bg-success text-white">Nota Final</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cal in calificaciones %}
+                <tr>
+                    <td class="text-start fw-bold">{{ cal.estudiante.nombre }} {{ cal.estudiante.apellido }}</td>
+                    <td class="text-start">{{ cal.materia }}</td>
+                    
+                    <!-- Notas dinámicas -->
+                    {% set ponderaciones = ponderaciones_por_materia.get(cal.asignacion_id, []) %}
+                    {% for pond in ponderaciones %}
+                        <td>
+                            {% if cal.notas.get(pond.id) is not none %}
+                                {{ cal.notas.get(pond.id) }}
                             {% else %}
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-4">No has registrado calificaciones aún.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+                                -
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                    
+                    <!-- Nota Final -->
+                    <td class="fw-bold">
+                        {% if cal.nota_final >= 51 %}
+                            <span class="badge bg-success fs-6">{{ "%.2f"|format(cal.nota_final) }}</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">{{ "%.2f"|format(cal.nota_final) }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No has registrado calificaciones aún.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

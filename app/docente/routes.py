@@ -6,11 +6,9 @@ from app.extensions import db
 from app.admin.models import Asignacion, Horario, Calificacion, Ponderacion
 from app.docente.forms import PonderacionForm
 from app.estudiante.models import Estudiante
-
 @docente_bp.route('/dashboard')
 @login_required
 @role_required('docente')
-
 def dashboard():
     docente = current_user.docente
     if not docente:
@@ -24,17 +22,17 @@ def dashboard():
         horarios = Horario.query.filter(Horario.asignacion_id.in_(asignacion_ids))\
                                 .order_by(Horario.dia_semana, Horario.hora_inicio).all()
 
-    # NUEVA LÓGICA: Agrupar calificaciones por estudiante y calcular nota final
     calificaciones_agrupadas = []
+    ponderaciones_por_materia = {} # Para enviar las columnas dinámicas al HTML
+
     if asignaciones:
         asignacion_ids = [a.id for a in asignaciones]
         
-        # Buscamos todas las calificaciones del docente
+        # 1. Agrupamos las notas
         todas_las_notas = Calificacion.query.join(Ponderacion).filter(
             Ponderacion.asignacion_id.in_(asignacion_ids)
         ).all()
         
-        # Agrupamos usando un diccionario por (Estudiante, Asignación)
         agrupado = {}
         for c in todas_las_notas:
             key = (c.estudiante.id, c.ponderacion.asignacion_id)
@@ -43,24 +41,28 @@ def dashboard():
                 agrupado[key] = {
                     'estudiante': c.estudiante,
                     'materia': c.ponderacion.asignacion.materia.nombre,
-                    'notas': {},
+                    'asignacion_id': c.ponderacion.asignacion_id,
+                    'notas': {}, # Diccionario {ponderacion_id: nota}
                     'nota_final': 0.0
                 }
             
-            # Guardamos la nota de esta ponderación
-            agrupado[key]['notas'][c.ponderacion.nombre_evaluacion] = c.nota
-            
-            # Calculamos el promedio ponderado acumulado
+            # Guardamos la nota usando el ID de la ponderación
+            agrupado[key]['notas'][c.ponderacion.id] = c.nota
+            # Calculamos el promedio
             agrupado[key]['nota_final'] += (c.nota * c.ponderacion.porcentaje / 100)
 
-        # Convertimos el diccionario a una lista para pasarlo al HTML
         calificaciones_agrupadas = list(agrupado.values())
+
+        # 2. Guardamos las ponderaciones de cada asignación para las columnas de la tabla
+        for asig in asignaciones:
+            ponderaciones_por_materia[asig.id] = Ponderacion.query.filter_by(asignacion_id=asig.id).all()
 
     return render_template('docente/dashboard.html', 
                            docente=docente, 
                            asignaciones=asignaciones, 
                            horarios=horarios,
-                           calificaciones=calificaciones_agrupadas)
+                           calificaciones=calificaciones_agrupadas,
+                           ponderaciones_por_materia=ponderaciones_por_materia)
 
 @docente_bp.route('/ponderaciones', methods=['GET', 'POST'])
 @login_required

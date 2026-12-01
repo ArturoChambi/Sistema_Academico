@@ -69,44 +69,65 @@
     </div>
 </div>
 
-<!-- TABLA DE CALIFICACIONES (Actualizada a Ponderaciones) -->
+<!-- TABLA DE CALIFICACIONES Y PONDERACIONES (PLANILLA) -->
 <div class="row mt-4">
     <div class="col-12">
         <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Mis Calificaciones</h5>
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Mi Planilla de Calificaciones</h5>
+                <small>Nota Final = Suma de (Nota * Porcentaje)</small>
             </div>
             <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Materia</th>
-                            <th>Evaluación</th>
-                            <th>Porcentaje</th>
-                            <th>Nota</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for nota in mis_notas %}
-                        <tr>
-                            <td>{{ nota.ponderacion.asignacion.materia.nombre }}</td>
-                            <td>{{ nota.ponderacion.nombre_evaluacion }}</td>
-                            <td>{{ nota.ponderacion.porcentaje }}%</td>
-                            <td>
-                                {% if nota.nota >= 51 %}
-                                    <span class="badge bg-success">{{ nota.nota }}</span>
-                                {% else %}
-                                    <span class="badge bg-danger">{{ nota.nota }}</span>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0 align-middle text-center">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-start">Materia</th>
+                                <!-- Columnas dinámicas para cada ponderación -->
+                                {% if mis_notas %}
+                                    {% set primera_nota = mis_notas[0] %}
+                                    {% set ponderaciones = ponderaciones_por_materia.get(primera_nota.asignacion_id, []) %}
+                                    {% for pond in ponderaciones %}
+                                        <th>{{ pond.nombre_evaluacion }} <br><span class="badge bg-secondary">{{ pond.porcentaje }}%</span></th>
+                                    {% endfor %}
                                 {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4" class="text-center text-muted py-3">Aún no tienes calificaciones registradas.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                <th class="bg-success text-white">Nota Final</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nota in mis_notas %}
+                            <tr>
+                                <td class="text-start fw-bold">{{ nota.materia }}</td>
+                                
+                                <!-- Notas dinámicas -->
+                                {% set ponderaciones = ponderaciones_por_materia.get(nota.asignacion_id, []) %}
+                                {% for pond in ponderaciones %}
+                                    <td>
+                                        {% if nota.notas.get(pond.id) is not none %}
+                                            {{ nota.notas.get(pond.id) }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                
+                                <!-- Nota Final -->
+                                <td class="fw-bold">
+                                    {% if nota.nota_final >= 51 %}
+                                        <span class="badge bg-success fs-6">{{ "%.2f"|format(nota.nota_final) }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger fs-6">{{ "%.2f"|format(nota.nota_final) }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-4">Aún no tienes calificaciones registradas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
