@@ -95,19 +95,27 @@ def calificar_masivo(ponderacion_id):
 @role_required('docente')
 def configurar_ponderaciones():
     docente = current_user.docente
-    form = PonderacionForm()
     
-    # Solo puede configurar sus propias asignaciones
+    if not docente:
+        flash('No tienes un perfil de docente válido.', 'danger')
+        return redirect(url_for('auth.logout'))
+
+    form = PonderacionForm()
     asignaciones = Asignacion.query.filter_by(docente_id=docente.id).all()
+    
+    if not asignaciones:
+        flash('No tienes materias asignadas aún. Contacta al administrador.', 'warning')
+        return render_template('docente/ponderaciones.html', form=form, sin_asignaciones=True)
+    
     form.asignacion_id.choices = [(a.id, f"{a.materia.nombre} - {a.paralelo.nombre}") for a in asignaciones]
 
     if form.validate_on_submit():
         asignacion_id = form.asignacion_id.data
         
-        # Borramos las ponderaciones anteriores de esta asignación para sobrescribirlas
+        # Borramos las ponderaciones anteriores de esta asignación
         Ponderacion.query.filter_by(asignacion_id=asignacion_id).delete()
         
-        # Creamos las nuevas (si es que el docente llenó los campos)
+        # Recogemos los datos
         evaluaciones = [
             (form.eval1_nombre.data, form.eval1_porcentaje.data),
             (form.eval2_nombre.data, form.eval2_porcentaje.data),
@@ -115,8 +123,9 @@ def configurar_ponderaciones():
             (form.eval4_nombre.data, form.eval4_porcentaje.data)
         ]
         
+        # Guardamos solo las que tienen nombre (ignoramos si el porcentaje es 0)
         for nombre, porcentaje in evaluaciones:
-            if nombre and porcentaje:
+            if nombre and porcentaje is not None:
                 nueva_pond = Ponderacion(
                     asignacion_id=asignacion_id,
                     nombre_evaluacion=nombre,
@@ -124,8 +133,12 @@ def configurar_ponderaciones():
                 )
                 db.session.add(nueva_pond)
                 
-        db.session.commit()
-        flash('Ponderaciones guardadas correctamente.', 'success')
-        return redirect(url_for('docente.dashboard'))
+        try:
+            db.session.commit()
+            flash('Ponderaciones guardadas correctamente.', 'success')
+            return redirect(url_for('docente.dashboard'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error al guardar: {str(e)}', 'danger')
 
-    return render_template('docente/ponderaciones.html', form=form)
+    return render_template('docente/ponderaciones.html', form=form, sin_asignaciones=False)
