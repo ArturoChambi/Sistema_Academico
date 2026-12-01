@@ -15,7 +15,6 @@ down_revision = 'c5e3e1e6bb56'
 branch_labels = None
 depends_on = None
 
-
 def upgrade():
     # 1. Creamos la tabla de ponderaciones
     op.create_table('ponderaciones',
@@ -27,7 +26,10 @@ def upgrade():
         sa.PrimaryKeyConstraint('id')
     )
     
-    # 2. Creamos la tabla de calificaciones (con la nueva estructura)
+    # 2. Si la tabla 'calificaciones' ya existe (creada por la migración anterior), la eliminamos
+    op.execute('DROP TABLE IF EXISTS calificaciones CASCADE')
+    
+    # 3. Creamos la nueva tabla 'calificaciones' con el esquema actualizado
     op.create_table('calificaciones',
         sa.Column('id', sa.Integer(), nullable=False),
         sa.Column('estudiante_id', sa.Integer(), nullable=False),
