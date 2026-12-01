@@ -40,7 +40,7 @@ def login():
 def logout():
     logout_user()
     flash('Has cerrado sesión correctamente.', 'info')
-    return redirect(url_for('auth.login'))
+    return redirect(url_for('main.index'))
 
 def redirect_by_role(rol_nombre):
     """Redirige al panel correspondiente según el rol."""
