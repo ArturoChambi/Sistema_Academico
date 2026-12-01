@@ -61,14 +61,21 @@ class Calificacion(db.Model):
     __tablename__ = 'calificaciones'
     id = db.Column(db.Integer, primary_key=True)
     
-    # Relaciones
     estudiante_id = db.Column(db.Integer, db.ForeignKey('estudiantes.id'), nullable=False)
-    materia_id = db.Column(db.Integer, db.ForeignKey('materias.id'), nullable=False)
+    ponderacion_id = db.Column(db.Integer, db.ForeignKey('ponderaciones.id'), nullable=False)
     
-    # Datos de la nota
-    nota = db.Column(db.Float, nullable=False) # Ej: 85.5
-    observacion = db.Column(db.String(200), nullable=True) # Ej: "Excelente participación"
+    nota = db.Column(db.Float, nullable=False)
     
-    # Relaciones de vuelta (para acceder fácilmente desde el objeto)
     estudiante = db.relationship('Estudiante', backref='calificaciones')
-    materia = db.relationship('Materia', backref='calificaciones')
+    ponderacion = db.relationship('Ponderacion', backref='calificaciones')
+class Ponderacion(db.Model):
+    __tablename__ = 'ponderaciones'
+    id = db.Column(db.Integer, primary_key=True)
+    
+    # A qué asignación pertenece esta forma de calificar (Docente + Materia + Paralelo)
+    asignacion_id = db.Column(db.Integer, db.ForeignKey('asignaciones.id'), nullable=False)
+    
+    nombre_evaluacion = db.Column(db.String(100), nullable=False) # Ej: "Tareas", "Examen Final"
+    porcentaje = db.Column(db.Float, nullable=False) # Ej: 30.0 (significa 30%)
+    
+    asignacion = db.relationship('Asignacion', backref='ponderaciones')
