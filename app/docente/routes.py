@@ -89,7 +89,7 @@ def configurar_ponderaciones():
 
     return render_template('docente/ponderaciones.html', form=form)
 
-# NUEVA RUTA UNIFICADA PARA CALIFICAR
+# CALIFICAR
 @docente_bp.route('/calificar', methods=['GET', 'POST'])
 @login_required
 @role_required('docente')
@@ -102,32 +102,43 @@ def calificar():
         return redirect(url_for('docente.dashboard'))
 
     if request.method == 'POST':
-        asignacion_id = request.form.get('asignacion_id')
-        asignacion = Asignacion.query.get_or_404(asignacion_id)
+        # Obtenemos el ID de la asignación desde el formulario oculto o desde la URL
+        asignacion_id = request.form.get('asignacion_id') or request.args.get('asignacion_id')
         
-        ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion_id).all()
+        if not asignacion_id:
+            flash('Error: No se identificó la materia.', 'danger')
+            return redirect(url_for('docente.calificar'))
+
+        asignacion = Asignacion.query.get_or_404(int(asignacion_id))
+        ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
         estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
         
         try:
             for est in estudiantes:
                 for pond in ponderaciones:
-                    # El nombre del input es: nota_IDestudiante_IDponderacion
                     campo_nombre = f"nota_{est.id}_{pond.id}"
                     nota_valor = request.form.get(campo_nombre)
                     
-                    if nota_valor and nota_valor.strip() != "":
+                    # Si el campo no está vacío
+                    if nota_valor and str(nota_valor).strip() != "":
+                        # Validar que sea un número
+                        try:
+                            nota_float = float(nota_valor)
+                        except ValueError:
+                            continue # Si no es número, lo ignoramos
+                            
                         calificacion = Calificacion.query.filter_by(
                             estudiante_id=est.id, 
                             ponderacion_id=pond.id
                         ).first()
                         
                         if calificacion:
-                            calificacion.nota = float(nota_valor)
+                            calificacion.nota = nota_float
                         else:
                             nueva_cal = Calificacion(
                                 estudiante_id=est.id,
                                 ponderacion_id=pond.id,
-                                nota=float(nota_valor)
+                                nota=nota_float
                             )
                             db.session.add(nueva_cal)
             db.session.commit()
@@ -137,8 +148,9 @@ def calificar():
         except Exception as e:
             db.session.rollback()
             flash(f'Error al guardar las notas: {str(e)}', 'danger')
+            return redirect(url_for('docente.calificar', asignacion_id=asignacion_id))
 
-    # Si es GET, preparamos los datos
+    # GET
     asignacion_seleccionada = request.args.get('asignacion_id', type=int)
     
     ponderaciones = []
@@ -150,7 +162,6 @@ def calificar():
         ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
         estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
         
-        # Diccionario para recuperar las notas ya guardadas
         if ponderaciones:
             ponderacion_ids = [p.id for p in ponderaciones]
             for c in Calificacion.query.filter(Calificacion.ponderacion_id.in_(ponderacion_ids)).all():
