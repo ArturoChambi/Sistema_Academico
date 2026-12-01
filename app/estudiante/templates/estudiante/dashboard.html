@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Panel de Estudiante{% endblock %}
+{% block title %}Mi Panel{% endblock %}
 
 {% block content %}
 <div class="row mb-4">
@@ -9,99 +9,142 @@
     </div>
 </div>
 
-<div class="row">
-    <!-- Tarjeta de Información Personal -->
-    <div class="col-md-4 mb-4">
-        <div class="card shadow-sm h-100 border-0 border-start border-primary border-4">
-            <div class="card-body text-center">
-                <i class="bi bi-person-circle display-1 text-primary mb-3"></i>
-                <h4>{{ estudiante.nombre }} {{ estudiante.apellido }}</h4>
-                <p class="text-muted mb-1">Carnet: {{ estudiante.carnet_identidad }}</p>
-                <p class="text-muted mb-1">F. Nacimiento: {{ estudiante.fecha_nacimiento.strftime('%d/%m/%Y') if estudiante.fecha_nacimiento else 'No registrada' }}</p>
-                <div class="mt-3">
-                    <span class="badge bg-secondary p-2">
-                        Paralelo: {{ estudiante.paralelo.nombre if estudiante.paralelo else 'Sin asignar' }}
-                    </span>
+<!-- Componente de Pestañas (Tabs) de Bootstrap -->
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-white pb-0 border-bottom-0">
+        <ul class="nav nav-tabs nav-fill" id="estudianteTabs" role="tablist">
+            
+            <!-- Pestaña 1: Datos Personales -->
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold text-primary" id="datos-tab" data-bs-toggle="tab" data-bs-target="#datos" type="button" role="tab">
+                    <i class="bi bi-person-vcard"></i> Datos Personales
+                </button>
+            </li>
+            
+            <!-- Pestaña 2: Horario -->
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold text-primary" id="horario-tab" data-bs-toggle="tab" data-bs-target="#horario" type="button" role="tab">
+                    <i class="bi bi-calendar-week"></i> Mi Horario
+                </button>
+            </li>
+            
+            <!-- Pestaña 3: Notas -->
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold text-primary" id="notas-tab" data-bs-toggle="tab" data-bs-target="#notas" type="button" role="tab">
+                    <i class="bi bi-clipboard-data"></i> Mis Calificaciones
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="card-body p-4">
+        <!-- Contenido de las Pestañas -->
+        <div class="tab-content" id="estudianteTabsContent">
+            
+            <!-- ========================================== -->
+            <!-- CONTENIDO: DATOS PERSONALES -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade show active" id="datos" role="tabpanel">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 text-center">
+                        <i class="bi bi-person-circle display-1 text-primary mb-3"></i>
+                        <h3 class="fw-bold">{{ estudiante.nombre }} {{ estudiante.apellido }}</h3>
+                        <hr>
+                        <div class="text-start mt-4">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <th class="text-muted" style="width: 40%;">Carnet de Identidad:</th>
+                                        <td class="fw-bold">{{ estudiante.carnet_identidad }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Fecha de Nacimiento:</th>
+                                        <td class="fw-bold">{{ estudiante.fecha_nacimiento.strftime('%d/%m/%Y') if estudiante.fecha_nacimiento else 'No registrada' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Paralelo / Curso:</th>
+                                        <td>
+                                            <span class="badge bg-primary fs-6">
+                                                {{ estudiante.paralelo.nombre if estudiante.paralelo else 'Sin asignar' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Usuario del Sistema:</th>
+                                        <td class="fw-bold">{{ current_user.username }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-<!-- Tarjeta del Horario en formato GRILLA -->
-<div class="col-md-8 mb-4">
-    <div class="card shadow-sm h-100">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Mi Horario de Clases</h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-bordered text-center mb-0" style="font-size: 0.85rem;">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 50px;">Hora</th>
-                            <th>Lunes</th>
-                            <th>Martes</th>
-                            <th>Miércoles</th>
-                            <th>Jueves</th>
-                            <th>Viernes</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% set horas = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] %}
-                        
-                        {% for hora in horas %}
-                        <tr>
-                            <td class="bg-light fw-bold">{{ hora }}</td>
+            
+            <!-- ========================================== -->
+            <!-- CONTENIDO: HORARIO (GRILLA) -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="horario" role="tabpanel">
+                <h4 class="mb-3 text-dark"><i class="bi bi-calendar3"></i> Horario Semanal</h4>
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-bordered text-center mb-0" style="font-size: 0.9rem;">
+                        <thead class="table-primary">
+                            <tr>
+                                <th style="width: 80px;">Hora</th>
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set horas = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] %}
                             
-                            {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'] %}
-                                {% set ns = namespace(clase_encontrada=false) %}
+                            {% for hora in horas %}
+                            <tr>
+                                <td class="bg-light fw-bold">{{ hora }}</td>
                                 
-                                <!-- Buscamos si hay una clase que empiece en esta hora exacta -->
-                                {% for hor in horarios_por_dia[dia] %}
-                                    {% if hor.hora_inicio.strftime('%H:%M') == hora %}
-                                        {% set ns.clase_encontrada = true %}
-                                        <td class="bg-primary text-white align-middle" style="border: 1px solid #fff;">
-                                            <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
-                                            <small>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</small><br>
-                                            <small><i class="bi bi-geo-alt-fill"></i> {{ hor.aula or 'S/A' }}</small>
-                                        </td>
-                                    {% endif %}
-                                {% endfor %}
-                                
-                                <!-- Si no hay clase, dejamos la celda vacía -->
-                                {% if not ns.clase_encontrada %}
-                                    <!-- Verificamos si esta hora está dentro de una clase que ya empezó (para no pintar otra celda) -->
-                                    {% set ns.ocupado = false %}
+                                {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'] %}
+                                    {% set ns = namespace(clase_encontrada=false) %}
+                                    
+                                    <!-- Buscamos si hay una clase que empiece en esta hora exacta -->
                                     {% for hor in horarios_por_dia[dia] %}
-                                        {% if hora > hor.hora_inicio.strftime('%H:%M') and hora < hor.hora_fin.strftime('%H:%M') %}
-                                            {% set ns.ocupado = true %}
+                                        {% if hor.hora_inicio.strftime('%H:%M') == hora %}
+                                            {% set ns.clase_encontrada = true %}
+                                            <td class="bg-primary text-white align-middle p-2" style="border: 1px solid #fff;">
+                                                <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
+                                                <small>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</small><br>
+                                                <small><i class="bi bi-geo-alt-fill"></i> {{ hor.aula or 'S/A' }}</small>
+                                            </td>
                                         {% endif %}
                                     {% endfor %}
                                     
-                                    {% if not ns.ocupado %}
-                                        <td class="bg-white"></td>
+                                    <!-- Si no hay clase, dejamos la celda vacía -->
+                                    {% if not ns.clase_encontrada %}
+                                        {% set ns.ocupado = false %}
+                                        {% for hor in horarios_por_dia[dia] %}
+                                            {% if hora > hor.hora_inicio.strftime('%H:%M') and hora < hor.hora_fin.strftime('%H:%M') %}
+                                                {% set ns.ocupado = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        {% if not ns.ocupado %}
+                                            <td class="bg-white"></td>
+                                        {% endif %}
                                     {% endif %}
-                                {% endif %}
+                                {% endfor %}
+                            </tr>
                             {% endfor %}
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
-   
-</div>
-
-<!-- TABLA DE CALIFICACIONES Y PONDERACIONES (PLANILLA) -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Mi Planilla de Calificaciones</h5>
-                <small>Nota Final = Suma de (Nota * Porcentaje)</small>
-            </div>
-            <div class="card-body p-0">
+            
+            <!-- ========================================== -->
+            <!-- CONTENIDO: CALIFICACIONES -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="notas" role="tabpanel">
+                <h4 class="mb-3 text-dark"><i class="bi bi-card-checklist"></i> Planilla de Calificaciones</h4>
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover mb-0 align-middle text-center">
                         <thead class="table-dark">
@@ -153,34 +196,7 @@
                     </table>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
-<!-- Sección de Ponderaciones -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header bg-warning text-dark">
-                <h5 class="mb-0"><i class="bi bi-bar-chart-steps"></i> ¿Cómo me evaluarán? (Ponderaciones)</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    {% for pond in ponderaciones %}
-                    <div class="col-md-4 mb-3">
-                        <div class="border rounded p-3 bg-light">
-                            <h6 class="text-primary fw-bold">{{ pond.asignacion.materia.nombre }}</h6>
-                            <p class="mb-1 text-dark fw-bold">{{ pond.nombre_evaluacion }}: <span class="text-success">{{ pond.porcentaje }}%</span></p>
-                            <small class="text-muted">Prof: {{ pond.asignacion.docente.apellido }}</small>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="col-12 text-center text-muted py-3">
-                        Tus docentes aún no han definido las ponderaciones de sus materias.
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
         </div>
     </div>
 </div>
