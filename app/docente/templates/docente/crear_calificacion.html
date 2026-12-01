@@ -16,20 +16,19 @@
                         {{ form.estudiante_id.label(class="form-label") }}
                         {{ form.estudiante_id(class="form-select") }}
                     </div>
+                    
                     <div class="mb-3">
-                        {{ form.materia_id.label(class="form-label") }}
-                        {{ form.materia_id(class="form-select") }}
+                        {{ form.ponderacion_id.label(class="form-label") }}
+                        {{ form.ponderacion_id(class="form-select") }}
+                        <div class="form-text">Ej: Matemáticas - Tareas (30%)</div>
                     </div>
-                    <div class="mb-3">
+                    
+                    <div class="mb-4">
                         {{ form.nota.label(class="form-label") }}
                         {{ form.nota(class="form-control", type="number", step="0.1") }}
                         {% for error in form.nota.errors %}
                             <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                    </div>
-                    <div class="mb-4">
-                        {{ form.observacion.label(class="form-label") }}
-                        {{ form.observacion(class="form-control", placeholder="Opcional") }}
                     </div>
 
                     <div class="d-flex justify-content-end">

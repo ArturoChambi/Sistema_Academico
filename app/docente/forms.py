@@ -4,13 +4,12 @@ from wtforms.validators import DataRequired, NumberRange, Optional
 
 class CalificacionForm(FlaskForm):
     estudiante_id = SelectField('Estudiante', coerce=int, validators=[DataRequired()])
-    materia_id = SelectField('Materia', coerce=int, validators=[DataRequired()])
+    ponderacion_id = SelectField('Evaluación (Ponderación)', coerce=int, validators=[DataRequired()])
     nota = FloatField('Nota (0 a 100)', validators=[
         DataRequired(), 
         NumberRange(min=0, max=100, message="La nota debe estar entre 0 y 100.")
     ])
-    observacion = StringField('Observación (Opcional)', validators=[Optional()])
-    submit = SubmitField('Guardar Calificación')
+    submit = SubmitField('Guardar Nota')
 class PonderacionForm(FlaskForm):
     asignacion_id = SelectField('Materia / Curso', coerce=int, validators=[DataRequired()])
     eval1_nombre = StringField('Evaluación 1 (Nombre)', validators=[Optional()])

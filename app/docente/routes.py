@@ -23,8 +23,7 @@ def dashboard():
 
     # Traemos las calificaciones que ha puesto este docente (en sus materias)
     materias_docente = [a.materia_id for a in asignaciones]
-    calificaciones = Calificacion.query.filter(Calificacion.materia_id.in_(materias_docente)).all() if materias_docente else []
-
+    calificaciones = Calificacion.query.join(Ponderacion).filter(Ponderacion.asignacion_id.in_([a.id for a in asignaciones])).all() if asignaciones else []
     return render_template('docente/dashboard.html', 
                            docente=docente, 
                            asignaciones=asignaciones, 
@@ -38,39 +37,38 @@ def crear_calificacion():
     form = CalificacionForm()
     docente = current_user.docente
     
-    # Solo puede calificar a estudiantes de los paralelos donde él enseña
+    # 1. Buscamos las asignaciones del docente
     asignaciones = Asignacion.query.filter_by(docente_id=docente.id).all()
-    paralelos_ids = [a.paralelo_id for a in asignaciones]
-    materias_ids = [a.materia_id for a in asignaciones]
     
-    # Llenar select de estudiantes (solo de sus paralelos)
+    # 2. Llenar select de estudiantes (solo de sus paralelos)
+    paralelos_ids = [a.paralelo_id for a in asignaciones]
     estudiantes = Estudiante.query.filter(Estudiante.paralelo_id.in_(paralelos_ids)).all() if paralelos_ids else []
     form.estudiante_id.choices = [(e.id, f"{e.nombre} {e.apellido} ({e.paralelo.nombre})") for e in estudiantes]
     
-    # Llenar select de materias (solo las que él dicta)
-    from app.admin.models import Materia
-    materias = Materia.query.filter(Materia.id.in_(materias_ids)).all() if materias_ids else []
-    form.materia_id.choices = [(m.id, m.nombre) for m in materias]
+    # 3. Llenar select de ponderaciones (solo las de sus asignaciones)
+    asignacion_ids = [a.id for a in asignaciones]
+    ponderaciones = Ponderacion.query.filter(Ponderacion.asignacion_id.in_(asignacion_ids)).all() if asignacion_ids else []
+    # Mostramos "Materia - Evaluacion (Porcentaje)"
+    form.ponderacion_id.choices = [
+        (p.id, f"{p.asignacion.materia.nombre} - {p.nombre_evaluacion} ({p.porcentaje}%)") 
+        for p in ponderaciones
+    ]
 
     if form.validate_on_submit():
-        # Verificamos si ya existe una nota para ese estudiante en esa materia
+        # Verificamos si ya existe una nota para ese estudiante en esa ponderación
         nota_existente = Calificacion.query.filter_by(
             estudiante_id=form.estudiante_id.data,
-            materia_id=form.materia_id.data
+            ponderacion_id=form.ponderacion_id.data
         ).first()
         
         if nota_existente:
-            # Si existe, la actualizamos
             nota_existente.nota = form.nota.data
-            nota_existente.observacion = form.observacion.data
             flash('Calificación actualizada correctamente.', 'success')
         else:
-            # Si no existe, creamos una nueva
             nueva_nota = Calificacion(
                 estudiante_id=form.estudiante_id.data,
-                materia_id=form.materia_id.data,
-                nota=form.nota.data,
-                observacion=form.observacion.data
+                ponderacion_id=form.ponderacion_id.data,
+                nota=form.nota.data
             )
             db.session.add(nueva_nota)
             flash('Calificación registrada correctamente.', 'success')
