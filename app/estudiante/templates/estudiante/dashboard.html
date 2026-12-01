@@ -108,4 +108,31 @@
         </div>
     </div>
 </div>
+<!-- Sección de Ponderaciones -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-steps"></i> ¿Cómo me evaluarán? (Ponderaciones)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for pond in ponderaciones %}
+                    <div class="col-md-4 mb-3">
+                        <div class="border rounded p-3 bg-light">
+                            <h6 class="text-primary fw-bold">{{ pond.asignacion.materia.nombre }}</h6>
+                            <p class="mb-1 text-dark fw-bold">{{ pond.nombre_evaluacion }}: <span class="text-success">{{ pond.porcentaje }}%</span></p>
+                            <small class="text-muted">Prof: {{ pond.asignacion.docente.apellido }}</small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12 text-center text-muted py-3">
+                        Tus docentes aún no han definido las ponderaciones de sus materias.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
