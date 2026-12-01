@@ -2,82 +2,120 @@
 {% block title %}Panel de Administrador{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
-        <h2 class="text-primary fw-bold"><i class="bi bi-speedometer2"></i> Panel de Administrador</h2>
-        <hr>
+<!-- Encabezado -->
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="text-primary fw-bold mb-0"><i class="bi bi-speedometer2"></i> Panel de Administrador</h2>
+        <p class="text-muted">Resumen general del sistema académico</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <span class="badge bg-light text-dark border p-2"><i class="bi bi-calendar3"></i> {% now 'd/m/Y' %}</span>
     </div>
 </div>
-<!-- Acciones Rápidas -->
-<div class="row mt-2">
-    <div class="col-12">
-        <div class="card shadow-sm">
+
+<!-- Tarjetas de Estadísticas (KPIs) -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm rounded-4 border-start border-primary border-4">
             <div class="card-body">
-                <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Acciones Rápidas</h5>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('admin.listar_estudiantes') }}" class="btn btn-primary"><i class="bi bi-people-fill"></i> Estudiantes</a>
-                    <a href="{{ url_for('admin.listar_docentes') }}" class="btn btn-success"><i class="bi bi-person-video3"></i> Docentes</a>
-                    <a href="{{ url_for('admin.listar_materias') }}" class="btn btn-warning text-dark"><i class="bi bi-journal-bookmark-fill"></i> Materias</a>
-                    <a href="{{ url_for('admin.listar_paralelos') }}" class="btn btn-info text-white"><i class="bi bi-building"></i> Paralelos</a>
-                    <a href="{{ url_for('admin.listar_asignaciones') }}" class="btn btn-secondary"><i class="bi bi-link-45deg"></i> Asignaciones</a>
-                    <a href="{{ url_for('admin.listar_horarios') }}" class="btn btn-dark"><i class="bi bi-calendar-week"></i> Horarios</a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Estudiantes</h6>
+                        <h2 class="fw-bold mb-0">{{ total_estudiantes }}</h2>
+                    </div>
+                    <div class="text-primary display-5 opacity-25">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
                 </div>
+                <a href="{{ url_for('admin.listar_estudiantes') }}" class="text-decoration-none small text-primary mt-2 d-inline-block">Ver todos <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
-</div>
-<!-- Tarjetas de Estadísticas -->
-<div class="row">
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm border-0 border-start border-primary border-4 h-100">
+    
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm rounded-4 border-start border-success border-4">
             <div class="card-body">
-                <h6 class="card-title text-muted">Estudiantes</h6>
-                <h2 class="fw-bold mb-0">{{ total_estudiantes }}</h2>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Docentes</h6>
+                        <h2 class="fw-bold mb-0">{{ total_docentes }}</h2>
+                    </div>
+                    <div class="text-success display-5 opacity-25">
+                        <i class="bi bi-person-video3"></i>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.listar_docentes') }}" class="text-decoration-none small text-success mt-2 d-inline-block">Ver todos <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm border-0 border-start border-success border-4 h-100">
+
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm rounded-4 border-start border-warning border-4">
             <div class="card-body">
-                <h6 class="card-title text-muted">Docentes</h6>
-                <h2 class="fw-bold mb-0">{{ total_docentes }}</h2>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Materias</h6>
+                        <h2 class="fw-bold mb-0">{{ total_materias }}</h2>
+                    </div>
+                    <div class="text-warning display-5 opacity-25">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.listar_materias') }}" class="text-decoration-none small text-warning mt-2 d-inline-block">Ver todas <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm border-0 border-start border-warning border-4 h-100">
+
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm rounded-4 border-start border-info border-4">
             <div class="card-body">
-                <h6 class="card-title text-muted">Materias</h6>
-                <h2 class="fw-bold mb-0">{{ total_materias }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm border-0 border-start border-info border-4 h-100">
-            <div class="card-body">
-                <h6 class="card-title text-muted">Paralelos</h6>
-                <h2 class="fw-bold mb-0">{{ total_paralelos }}</h2>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Paralelos</h6>
+                        <h2 class="fw-bold mb-0">{{ total_paralelos }}</h2>
+                    </div>
+                    <div class="text-info display-5 opacity-25">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.listar_paralelos') }}" class="text-decoration-none small text-info mt-2 d-inline-block">Ver todos <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Acciones Rápidas -->
+<div class="card shadow-sm border-0 rounded-4 mb-4 bg-light">
+    <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Acciones Rápidas</h5>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.crear_estudiante') }}" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> Nuevo Estudiante</a>
+            <a href="{{ url_for('admin.crear_docente') }}" class="btn btn-success"><i class="bi bi-person-plus-fill"></i> Nuevo Docente</a>
+            <a href="{{ url_for('admin.crear_materia') }}" class="btn btn-warning text-dark"><i class="bi bi-journal-plus"></i> Nueva Materia</a>
+            <a href="{{ url_for('admin.crear_asignacion') }}" class="btn btn-secondary"><i class="bi bi-link-45deg"></i> Nueva Asignación</a>
+            <a href="{{ url_for('admin.crear_horario') }}" class="btn btn-dark"><i class="bi bi-calendar-plus"></i> Nuevo Horario</a>
+        </div>
+    </div>
+</div>
+
 <!-- Sección de Gráficos -->
-<div class="row mt-4">
-    <div class="col-md-6 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">
-                <i class="bi bi-bar-chart-fill text-primary"></i> Estudiantes por Paralelo
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-bold"><i class="bi bi-bar-chart-fill text-primary"></i> Estudiantes por Paralelo</h5>
+                <small class="text-muted">Distribución de alumnos por curso</small>
             </div>
             <div class="card-body">
                 <canvas id="graficoParalelos"></canvas>
             </div>
         </div>
     </div>
-    <div class="col-md-6 mb-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">
-                <i class="bi bi-pie-chart-fill text-success"></i> Carga Docente (Materias Asignadas)
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-bold"><i class="bi bi-pie-chart-fill text-success"></i> Carga Docente</h5>
+                <small class="text-muted">Materias asignadas por profesor</small>
             </div>
             <div class="card-body">
                 <canvas id="graficoDocentes"></canvas>
@@ -86,15 +124,11 @@
     </div>
 </div>
 
-
-
 <!-- Scripts de Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     // 1. Gráfico de Barras (Paralelos)
     const ctxParalelos = document.getElementById('graficoParalelos').getContext('2d');
-    
-    // Traemos las variables de Python a JavaScript usando Jinja2
     const labelsParalelos = {{ labels_paralelos | tojson }};
     const dataParalelos = {{ data_paralelos | tojson }};
 
@@ -105,21 +139,26 @@
             datasets: [{
                 label: 'Cantidad de Estudiantes',
                 data: dataParalelos,
-                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                backgroundColor: 'rgba(13, 110, 253, 0.8)',
                 borderColor: 'rgba(13, 110, 253, 1)',
-                borderWidth: 1
+                borderWidth: 1,
+                borderRadius: 6 // Bordes redondeados en las barras
             }]
         },
         options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false } // Ocultamos la leyenda porque ya está el título
+            },
             scales: {
-                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { borderDash: [2, 4] } },
+                x: { grid: { display: false } }
             }
         }
     });
 
-    // 2. Gráfico de Torta/Dona (Docentes)
+    // 2. Gráfico de Dona (Docentes)
     const ctxDocentes = document.getElementById('graficoDocentes').getContext('2d');
-    
     const labelsDocentes = {{ labels_docentes | tojson }};
     const dataDocentes = {{ data_docentes | tojson }};
 
@@ -128,17 +167,25 @@
         data: {
             labels: labelsDocentes,
             datasets: [{
-                label: 'Materias Asignadas',
                 data: dataDocentes,
                 backgroundColor: [
-                    'rgba(25, 135, 84, 0.7)',
-                    'rgba(255, 193, 7, 0.7)',
-                    'rgba(13, 202, 240, 0.7)',
-                    'rgba(220, 53, 69, 0.7)',
-                    'rgba(108, 117, 125, 0.7)'
+                    '#198754', // success
+                    '#ffc107', // warning
+                    '#0dcaf0', // info
+                    '#dc3545', // danger
+                    '#6c757d', // secondary
+                    '#0d6efd'  // primary
                 ],
-                borderWidth: 1
+                borderWidth: 2,
+                hoverOffset: 4
             }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            cutout: '65%' // Hace que la dona sea más gruesa
         }
     });
 </script>
