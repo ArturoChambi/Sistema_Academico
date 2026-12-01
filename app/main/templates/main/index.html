@@ -2,32 +2,67 @@
 {% block title %}Inicio - Sistema Académico{% endblock %}
 
 {% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
-    <h1 class="display-5 fw-bold text-primary">Bienvenido al Sistema Académico</h1>
-    <p class="fs-5 text-muted mt-3">Plataforma de gestión para estudiantes, docentes y administradores.</p>
+<!-- Hero Section -->
+<div class="p-5 mb-5 bg-white rounded-4 shadow-sm text-center position-relative overflow-hidden">
+    <!-- Adorno de fondo -->
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(13,110,253,0.05) 0%, rgba(255,255,255,0) 100%); z-index: 0;"></div>
     
-    {% if not current_user.is_authenticated %}
-        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg mt-3 px-4">
-            <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
-        </a>
-    {% endif %}
+    <div class="position-relative" style="z-index: 1;">
+        <h1 class="display-4 fw-bold text-primary mb-3">
+            <i class="bi bi-mortarboard-fill"></i> Bienvenido al Sistema Académico
+        </h1>
+        <p class="fs-5 text-muted mx-auto mb-4" style="max-width: 700px;">
+            La plataforma integral para la gestión de estudiantes, docentes, horarios y calificaciones de nuestro colegio.
+        </p>
+        
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5 py-3 shadow">
+                <i class="bi bi-box-arrow-in-right"></i> Ingresar al Sistema
+            </a>
+        {% else %}
+            <a href="{{ url_for('main.index') }}" class="btn btn-success btn-lg px-5 py-3 shadow">
+                Ir a mi Panel
+            </a>
+        {% endif %}
+    </div>
 </div>
 
-<div class="row text-center mt-5">
+<!-- Tarjetas de Características -->
+<div class="row text-center mt-5 g-4">
     <div class="col-md-4">
-        <i class="bi bi-people-fill text-primary display-4"></i>
-        <h3 class="mt-3">Estudiantes</h3>
-        <p class="text-muted">Acceso a sus materias y horarios.</p>
+        <div class="card h-100 p-4 shadow-sm">
+            <div class="card-body">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-people-fill display-5"></i>
+                </div>
+                <h4 class="fw-bold">Estudiantes</h4>
+                <p class="text-muted">Acceso seguro a sus horarios de clase, materias y calificaciones en tiempo real.</p>
+            </div>
+        </div>
     </div>
+    
     <div class="col-md-4">
-        <i class="bi bi-person-video3 text-success display-4"></i>
-        <h3 class="mt-3">Docentes</h3>
-        <p class="text-muted">Gestión de sus clases asignadas.</p>
+        <div class="card h-100 p-4 shadow-sm">
+            <div class="card-body">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-person-video3 display-5"></i>
+                </div>
+                <h4 class="fw-bold">Docentes</h4>
+                <p class="text-muted">Gestión de sus cursos, configuración de ponderaciones y registro de notas.</p>
+            </div>
+        </div>
     </div>
+    
     <div class="col-md-4">
-        <i class="bi bi-shield-lock-fill text-warning display-4"></i>
-        <h3 class="mt-3">Administración</h3>
-        <p class="text-muted">Control total del sistema escolar.</p>
+        <div class="card h-100 p-4 shadow-sm">
+            <div class="card-body">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-lock-fill display-5"></i>
+                </div>
+                <h4 class="fw-bold">Administración</h4>
+                <p class="text-muted">Control total del sistema, gestión de usuarios, paralelos y estadísticas generales.</p>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
