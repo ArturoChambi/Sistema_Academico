@@ -10,9 +10,7 @@ from app.estudiante.models import Estudiante
 @docente_bp.route('/dashboard')
 @login_required
 @role_required('docente')
-@docente_bp.route('/dashboard')
-@login_required
-@role_required('docente')
+
 def dashboard():
     docente = current_user.docente
     if not docente:
