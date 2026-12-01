@@ -95,50 +95,55 @@ def calificar_masivo(ponderacion_id):
 @role_required('docente')
 def configurar_ponderaciones():
     docente = current_user.docente
-    
-    if not docente:
-        flash('No tienes un perfil de docente válido.', 'danger')
-        return redirect(url_for('auth.logout'))
-
     form = PonderacionForm()
+    
     asignaciones = Asignacion.query.filter_by(docente_id=docente.id).all()
-    
     if not asignaciones:
-        flash('No tienes materias asignadas aún. Contacta al administrador.', 'warning')
-        return render_template('docente/ponderaciones.html', form=form, sin_asignaciones=True)
-    
+        flash('No tienes materias asignadas.', 'warning')
+        return redirect(url_for('docente.dashboard'))
+        
     form.asignacion_id.choices = [(a.id, f"{a.materia.nombre} - {a.paralelo.nombre}") for a in asignaciones]
 
     if form.validate_on_submit():
         asignacion_id = form.asignacion_id.data
         
-        # Borramos las ponderaciones anteriores de esta asignación
-        Ponderacion.query.filter_by(asignacion_id=asignacion_id).delete()
-        
-        # Recogemos los datos
-        evaluaciones = [
-            (form.eval1_nombre.data, form.eval1_porcentaje.data),
-            (form.eval2_nombre.data, form.eval2_porcentaje.data),
-            (form.eval3_nombre.data, form.eval3_porcentaje.data),
-            (form.eval4_nombre.data, form.eval4_porcentaje.data)
-        ]
-        
-        # Guardamos solo las que tienen nombre (ignoramos si el porcentaje es 0)
-        for nombre, porcentaje in evaluaciones:
-            if nombre and porcentaje is not None:
-                nueva_pond = Ponderacion(
-                    asignacion_id=asignacion_id,
-                    nombre_evaluacion=nombre,
-                    porcentaje=porcentaje
-                )
-                db.session.add(nueva_pond)
-                
+        # Verificamos que realmente se haya seleccionado una asignación
+        if not asignacion_id:
+            flash('Debes seleccionar una materia válida.', 'danger')
+            return render_template('docente/ponderaciones.html', form=form)
+
         try:
+            # Borramos las anteriores
+            Ponderacion.query.filter_by(asignacion_id=asignacion_id).delete()
+            
+            # Recogemos los datos del formulario
+            evaluaciones = [
+                (form.eval1_nombre.data, form.eval1_porcentaje.data),
+                (form.eval2_nombre.data, form.eval2_porcentaje.data),
+                (form.eval3_nombre.data, form.eval3_porcentaje.data),
+                (form.eval4_nombre.data, form.eval4_porcentaje.data)
+            ]
+            
+            for nombre, porcentaje in evaluaciones:
+                # Guardamos solo si el nombre no está vacío (ignoramos porcentajes 0)
+                if nombre and str(nombre).strip() != "":
+                    # Si el porcentaje es None, lo guardamos como 0 por seguridad
+                    porc_val = porcentaje if porcentaje is not None else 0.0
+                    
+                    nueva_pond = Ponderacion(
+                        asignacion_id=asignacion_id,
+                        nombre_evaluacion=nombre,
+                        porcentaje=porc_val
+                    )
+                    db.session.add(nueva_pond)
+                    
             db.session.commit()
             flash('Ponderaciones guardadas correctamente.', 'success')
             return redirect(url_for('docente.dashboard'))
+
         except Exception as e:
             db.session.rollback()
-            flash(f'Error al guardar: {str(e)}', 'danger')
+            flash(f'Error al guardar en la base de datos: {str(e)}', 'danger')
+            return render_template('docente/ponderaciones.html', form=form)
 
-    return render_template('docente/ponderaciones.html', form=form, sin_asignaciones=False)
+    return render_template('docente/ponderaciones.html', form=form)

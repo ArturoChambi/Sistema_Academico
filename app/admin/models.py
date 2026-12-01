@@ -73,9 +73,9 @@ class Ponderacion(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     
     # A qué asignación pertenece esta forma de calificar (Docente + Materia + Paralelo)
-    asignacion_id = db.Column(db.Integer, db.ForeignKey('asignaciones.id'), nullable=False)
+    asignacion_id = db.Column(db.Integer, db.ForeignKey('asignaciones.id'), nullable=True)
     
-    nombre_evaluacion = db.Column(db.String(100), nullable=False) # Ej: "Tareas", "Examen Final"
-    porcentaje = db.Column(db.Float, nullable=False) # Ej: 30.0 (significa 30%)
+    nombre_evaluacion = db.Column(db.String(100), nullable=True) # Ej: "Tareas", "Examen Final"
+    porcentaje = db.Column(db.Float, nullable=True) # Ej: 30.0 (significa 30%)
     
     asignacion = db.relationship('Asignacion', backref='ponderaciones')
