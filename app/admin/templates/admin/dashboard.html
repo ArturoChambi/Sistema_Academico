@@ -8,7 +8,24 @@
         <hr>
     </div>
 </div>
-
+<!-- Acciones Rápidas -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Acciones Rápidas</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('admin.listar_estudiantes') }}" class="btn btn-primary"><i class="bi bi-people-fill"></i> Estudiantes</a>
+                    <a href="{{ url_for('admin.listar_docentes') }}" class="btn btn-success"><i class="bi bi-person-video3"></i> Docentes</a>
+                    <a href="{{ url_for('admin.listar_materias') }}" class="btn btn-warning text-dark"><i class="bi bi-journal-bookmark-fill"></i> Materias</a>
+                    <a href="{{ url_for('admin.listar_paralelos') }}" class="btn btn-info text-white"><i class="bi bi-building"></i> Paralelos</a>
+                    <a href="{{ url_for('admin.listar_asignaciones') }}" class="btn btn-secondary"><i class="bi bi-link-45deg"></i> Asignaciones</a>
+                    <a href="{{ url_for('admin.listar_horarios') }}" class="btn btn-dark"><i class="bi bi-calendar-week"></i> Horarios</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Tarjetas de Estadísticas -->
 <div class="row">
     <div class="col-md-3 mb-3">
@@ -69,24 +86,7 @@
     </div>
 </div>
 
-<!-- Acciones Rápidas -->
-<div class="row mt-2">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Acciones Rápidas</h5>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('admin.listar_estudiantes') }}" class="btn btn-primary"><i class="bi bi-people-fill"></i> Estudiantes</a>
-                    <a href="{{ url_for('admin.listar_docentes') }}" class="btn btn-success"><i class="bi bi-person-video3"></i> Docentes</a>
-                    <a href="{{ url_for('admin.listar_materias') }}" class="btn btn-warning text-dark"><i class="bi bi-journal-bookmark-fill"></i> Materias</a>
-                    <a href="{{ url_for('admin.listar_paralelos') }}" class="btn btn-info text-white"><i class="bi bi-building"></i> Paralelos</a>
-                    <a href="{{ url_for('admin.listar_asignaciones') }}" class="btn btn-secondary"><i class="bi bi-link-45deg"></i> Asignaciones</a>
-                    <a href="{{ url_for('admin.listar_horarios') }}" class="btn btn-dark"><i class="bi bi-calendar-week"></i> Horarios</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <!-- Scripts de Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
