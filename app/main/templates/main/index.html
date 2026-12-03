@@ -121,4 +121,46 @@
         </div>
     </div>
 </div>
+<script>
+    // Función para obtener la fecha y hora desde una API pública
+    async function obtenerFechaHora() {
+        try {
+            // Usamos WorldTimeAPI para obtener la hora exacta en Bolivia (La Paz)
+            const respuesta = await fetch('http://worldtimeapi.org/api/timezone/America/La_Paz');
+            const datos = await respuesta.json();
+
+            // La API devuelve la fecha en formato ISO (YYYY-MM-DDTHH:MM:SS)
+            const fechaHoraString = datos.datetime;
+            const fecha = new Date(fechaHoraString);
+
+            // Formatear la fecha (Ej: Lunes, 02 de Diciembre de 2026)
+            const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            let fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
+            fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1); // Primera letra mayúscula
+
+            // Formatear la hora (Ej: 14:30:00)
+            const horaFormateada = fecha.toLocaleTimeString('es-ES');
+
+            // Inyectar en el HTML
+            document.getElementById('fecha-api').textContent = fechaFormateada;
+            document.getElementById('hora-api').textContent = horaFormateada;
+
+            // Actualizar la hora cada segundo (sin volver a llamar a la API)
+            setInterval(() => {
+                fecha.setSeconds(fecha.getSeconds() + 1);
+                document.getElementById('hora-api').textContent = fecha.toLocaleTimeString('es-ES');
+            }, 1000);
+
+        } catch (error) {
+            console.error("Error al obtener la fecha de la API:", error);
+            // Si la API falla, usamos la hora local del navegador como respaldo
+            const fechaLocal = new Date();
+            document.getElementById('fecha-api').textContent = fechaLocal.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('hora-api').textContent = fechaLocal.toLocaleTimeString('es-ES');
+        }
+    }
+
+    // Ejecutar la función al cargar la página
+    document.addEventListener("DOMContentLoaded", obtenerFechaHora);
+</script>
 {% endblock %}
