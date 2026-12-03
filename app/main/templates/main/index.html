@@ -2,35 +2,73 @@
 {% block title %}Inicio - Sistema Académico{% endblock %}
 
 {% block content %}
-<!-- Hero Section con Imagen de Fondo -->
-<div class="position-relative overflow-hidden rounded-4 shadow-lg mb-5" style="min-height: 500px;">
-    <!-- Imagen de fondo -->
-    <img src="{{ url_for('static', filename='img/colegio.jpg') }}" 
-         class="position-absolute w-100 h-100 object-fit-cover" 
-         alt="Colegio" 
-         style="z-index: 0;">
+<!-- Carrusel de Imágenes (Hero Section) -->
+<div id="heroCarousel" class="carousel slide carousel-fade shadow-lg rounded-4 overflow-hidden mb-5" data-bs-ride="carousel" data-bs-interval="4000" style="min-height: 500px;">
     
-    <!-- Capa oscura para que el texto resalte -->
-    <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.65; z-index: 1;"></div>
-    
-    <!-- Contenido del Hero -->
-    <div class="position-relative text-center text-white d-flex flex-column justify-content-center align-items-center h-100 py-5 px-3" style="z-index: 2; min-height: 500px;">
-        <i class="bi bi-mortarboard-fill display-1 mb-3 text-warning"></i>
-        <h1 class="display-4 fw-bold mb-3">Bienvenido al Sistema Académico</h1>
-        <p class="fs-5 mb-4 mx-auto" style="max-width: 700px;">
-            Plataforma integral para la gestión educativa de nuestra institución. Accede a tus horarios, calificaciones y recursos en un solo lugar.
-        </p>
-        
-        {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('auth.login') }}" class="btn btn-warning btn-lg px-5 py-3 shadow fw-bold text-dark rounded-pill">
-                <i class="bi bi-box-arrow-in-right"></i> Ingresar al Sistema
-            </a>
-        {% else %}
-            <a href="#" class="btn btn-success btn-lg px-5 py-3 shadow fw-bold rounded-pill">
-                <i class="bi bi-speedometer2"></i> Ir a mi Panel
-            </a>
-        {% endif %}
+    <!-- Indicadores (los puntitos de abajo) -->
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
     </div>
+
+    <!-- Las imágenes -->
+    <div class="carousel-inner">
+        <!-- Imagen 1 -->
+        <div class="carousel-item active" style="height: 500px;">
+            <img src="{{ url_for('static', filename='img/colegio1.jpg') }}" class="d-block w-100 h-100 object-fit-cover" alt="Colegio 1">
+            <!-- Capa oscura -->
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.6;"></div>
+            <!-- Texto -->
+            <div class="carousel-caption d-flex flex-column justify-content-center h-100">
+                <h1 class="display-4 fw-bold text-warning mb-3">Bienvenido al Sistema Académico</h1>
+                <p class="fs-5 mx-auto" style="max-width: 700px;">Plataforma integral para la gestión educativa de nuestra institución.</p>
+            </div>
+        </div>
+
+        <!-- Imagen 2 -->
+        <div class="carousel-item" style="height: 500px;">
+            <img src="{{ url_for('static', filename='img/colegio2.jpg') }}" class="d-block w-100 h-100 object-fit-cover" alt="Colegio 2">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.6;"></div>
+            <div class="carousel-caption d-flex flex-column justify-content-center h-100">
+                <h1 class="display-4 fw-bold text-warning mb-3">Gestión Eficiente</h1>
+                <p class="fs-5 mx-auto" style="max-width: 700px;">Administra estudiantes, docentes y horarios de manera centralizada.</p>
+            </div>
+        </div>
+
+        <!-- Imagen 3 -->
+        <div class="carousel-item" style="height: 500px;">
+            <img src="{{ url_for('static', filename='img/colegio3.jpg') }}" class="d-block w-100 h-100 object-fit-cover" alt="Colegio 3">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark" style="opacity: 0.6;"></div>
+            <div class="carousel-caption d-flex flex-column justify-content-center h-100">
+                <h1 class="display-4 fw-bold text-warning mb-3">Seguimiento Académico</h1>
+                <p class="fs-5 mx-auto" style="max-width: 700px;">Accede a tus calificaciones y horarios en tiempo real desde cualquier lugar.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de flecha (Izquierda / Derecha) -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+    </button>
+</div>
+
+<!-- Botón de Acción Principal (fuera del carrusel para no tapar el texto) -->
+<div class="text-center mb-5">
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5 py-3 shadow rounded-pill fw-bold">
+            <i class="bi bi-box-arrow-in-right"></i> Ingresar al Sistema
+        </a>
+    {% else %}
+        <a href="#" class="btn btn-success btn-lg px-5 py-3 shadow rounded-pill fw-bold">
+            <i class="bi bi-speedometer2"></i> Ir a mi Panel
+        </a>
+    {% endif %}
 </div>
 
 <!-- Tarjetas de Características -->
@@ -41,7 +79,7 @@
                 <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 90px; height: 90px;">
                     <i class="bi bi-people-fill display-4"></i>
                 </div>
-                <h4 class="fw-bold text-dark">Para Estudiantes</h4>
+                <h4 class="fw-bold text-dark">Estudiantes</h4>
                 <p class="text-muted">Consulta tus horarios de clase, materias inscritas y revisa tus calificaciones en tiempo real.</p>
             </div>
         </div>
@@ -53,8 +91,8 @@
                 <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 90px; height: 90px;">
                     <i class="bi bi-person-video3 display-4"></i>
                 </div>
-                <h4 class="fw-bold text-dark">Para Docentes</h4>
-                <p class="text-muted">Gestiona tus cursos, configura tus criterios de evaluación y registra las notas de tus estudiantes.</p>
+                <h4 class="fw-bold text-dark">Docentes</h4>
+                <p class="text-muted">Gestiona tus cursos, configura criterios de evaluación y registra notas masivamente.</p>
             </div>
         </div>
     </div>
@@ -66,7 +104,7 @@
                     <i class="bi bi-shield-lock-fill display-4"></i>
                 </div>
                 <h4 class="fw-bold text-dark">Administración</h4>
-                <p class="text-muted">Control total del sistema. Gestiona usuarios, paralelos, asignaciones y visualiza estadísticas generales.</p>
+                <p class="text-muted">Control total del sistema con estadísticas visuales y gestión de toda la comunidad educativa.</p>
             </div>
         </div>
     </div>
