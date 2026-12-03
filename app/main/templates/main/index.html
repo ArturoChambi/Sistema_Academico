@@ -122,45 +122,57 @@
     </div>
 </div>
 <script>
-    // Función para obtener la fecha y hora desde una API pública
-    async function obtenerFechaHora() {
+    let relojIntervalo = null;
+
+    async function iniciarReloj() {
         try {
-            // Usamos WorldTimeAPI para obtener la hora exacta en Bolivia (La Paz)
-            const respuesta = await fetch('http://worldtimeapi.org/api/timezone/America/La_Paz');
+            // 1. Consultamos la API para obtener la hora exacta (usamos timeapi.io que es estable y tiene HTTPS)
+            const respuesta = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=America/La_Paz');
             const datos = await respuesta.json();
 
-            // La API devuelve la fecha en formato ISO (YYYY-MM-DDTHH:MM:SS)
-            const fechaHoraString = datos.datetime;
-            const fecha = new Date(fechaHoraString);
+            // 2. La API devuelve los componentes de la fecha por separado
+            let fechaBase = new Date(datos.year, datos.month - 1, datos.day, datos.hour, datos.minute, datos.seconds);
 
-            // Formatear la fecha (Ej: Lunes, 02 de Diciembre de 2026)
-            const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            let fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
-            fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1); // Primera letra mayúscula
+            actualizarDOM(fechaBase);
 
-            // Formatear la hora (Ej: 14:30:00)
-            const horaFormateada = fecha.toLocaleTimeString('es-ES');
-
-            // Inyectar en el HTML
-            document.getElementById('fecha-api').textContent = fechaFormateada;
-            document.getElementById('hora-api').textContent = horaFormateada;
-
-            // Actualizar la hora cada segundo (sin volver a llamar a la API)
-            setInterval(() => {
-                fecha.setSeconds(fecha.getSeconds() + 1);
-                document.getElementById('hora-api').textContent = fecha.toLocaleTimeString('es-ES');
+            // 3. Creamos el intervalo que avanza cada segundo
+            if (relojIntervalo) clearInterval(relojIntervalo);
+            
+            relojIntervalo = setInterval(() => {
+                fechaBase.setSeconds(fechaBase.getSeconds() + 1); // Sumamos 1 segundo
+                actualizarDOM(fechaBase);
             }, 1000);
 
         } catch (error) {
-            console.error("Error al obtener la fecha de la API:", error);
-            // Si la API falla, usamos la hora local del navegador como respaldo
-            const fechaLocal = new Date();
-            document.getElementById('fecha-api').textContent = fechaLocal.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            document.getElementById('hora-api').textContent = fechaLocal.toLocaleTimeString('es-ES');
+            console.warn("La API falló o está lenta. Usando hora local.", error);
+            // Respaldo: Si la API falla, usamos la hora de la PC
+            let fechaLocal = new Date();
+            actualizarDOM(fechaLocal);
+            
+            if (relojIntervalo) clearInterval(relojIntervalo);
+            relojIntervalo = setInterval(() => {
+                fechaLocal.setSeconds(fechaLocal.getSeconds() + 1);
+                actualizarDOM(fechaLocal);
+            }, 1000);
         }
     }
 
-    // Ejecutar la función al cargar la página
-    document.addEventListener("DOMContentLoaded", obtenerFechaHora);
+    // Función para pintar la fecha en el HTML
+    function actualizarDOM(fecha) {
+        const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        let fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
+        fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+
+        const horaFormateada = fecha.toLocaleTimeString('es-ES');
+
+        const elemFecha = document.getElementById('fecha-api');
+        const elemHora = document.getElementById('hora-api');
+        
+        if (elemFecha) elemFecha.textContent = fechaFormateada;
+        if (elemHora) elemHora.textContent = horaFormateada;
+    }
+
+    // Iniciar cuando cargue la página
+    document.addEventListener("DOMContentLoaded", iniciarReloj);
 </script>
 {% endblock %}
