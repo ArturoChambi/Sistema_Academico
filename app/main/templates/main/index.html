@@ -2,6 +2,18 @@
 {% block title %}Inicio - Sistema Académico{% endblock %}
 
 {% block content %}
+<!-- Recuadro de Fecha y Hora (API) -->
+<div class="d-flex justify-content-end mb-3">
+    <div class="card border-0 shadow-sm rounded-pill px-4 py-2 bg-white">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-calendar-event text-primary fs-5"></i>
+            <span id="fecha-api" class="fw-bold text-dark">Cargando fecha...</span>
+            <span class="text-muted">|</span>
+            <i class="bi bi-clock text-success fs-5"></i>
+            <span id="hora-api" class="fw-bold text-dark">--:--:--</span>
+        </div>
+    </div>
+</div>
 <!-- Carrusel de Imágenes (Hero Section) -->
 <div id="heroCarousel" class="carousel slide carousel-fade shadow-lg rounded-4 overflow-hidden mb-5" data-bs-ride="carousel" data-bs-interval="4000" style="min-height: 500px;">
     
