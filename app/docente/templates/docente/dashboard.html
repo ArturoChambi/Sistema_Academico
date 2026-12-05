@@ -19,12 +19,66 @@
                     <i class="bi bi-pencil-square"></i> Calificar Estudiantes
                 </button>
             </li>
-            <!-- Pestaña 2: HORARIO -->
-            <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold text-success" id="horario-tab" data-bs-toggle="tab" data-bs-target="#horario" type="button" role="tab">
-                    <i class="bi bi-calendar-week"></i> Mi Horario
-                </button>
-            </li>
+           
+            <!-- PESTAÑA 2: HORARIO (GRILLA) -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="horario" role="tabpanel">
+                <h4 class="mb-3 text-dark"><i class="bi bi-calendar3"></i> Horario Semanal</h4>
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-bordered text-center mb-0" style="font-size: 0.9rem;">
+                        <thead class="table-primary">
+                            <tr>
+                                <th style="width: 80px;">Hora</th>
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                                <th>Sábado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set horas = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] %}
+                            
+                            {% for hora in horas %}
+                            <tr>
+                                <td class="bg-light fw-bold">{{ hora }}</td>
+                                
+                                {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
+                                    {% set ns = namespace(clase_encontrada=false) %}
+                                    
+                                    <!-- Buscamos si hay una clase que empiece en esta hora exacta -->
+                                    {% for hor in horarios_por_dia[dia] %}
+                                        {% if hor.hora_inicio.strftime('%H:%M') == hora %}
+                                            {% set ns.clase_encontrada = true %}
+                                            <td class="bg-primary text-white align-middle p-2" style="border: 1px solid #fff;">
+                                                <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
+                                                <small>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</small><br>
+                                                <small><i class="bi bi-geo-alt-fill"></i> {{ hor.aula or 'S/A' }}</small>
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    <!-- Si no hay clase, dejamos la celda vacía -->
+                                    {% if not ns.clase_encontrada %}
+                                        {% set ns.ocupado = false %}
+                                        {% for hor in horarios_por_dia[dia] %}
+                                            {% if hora > hor.hora_inicio.strftime('%H:%M') and hora < hor.hora_fin.strftime('%H:%M') %}
+                                                {% set ns.ocupado = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        {% if not ns.ocupado %}
+                                            <td class="bg-white"></td>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
             <!-- Pestaña 3: EXPORTAR -->
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold text-success" id="exportar-tab" data-bs-toggle="tab" data-bs-target="#exportar" type="button" role="tab">
