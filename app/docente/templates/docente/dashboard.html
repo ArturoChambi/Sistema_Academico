@@ -13,73 +13,16 @@
 <div class="card shadow-sm border-0 rounded-4">
     <div class="card-header bg-white pb-0 border-bottom-0">
         <ul class="nav nav-tabs nav-fill" id="docenteTabs" role="tablist">
-            <!-- Pestaña 1: CALIFICAR -->
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-bold text-success" id="calificar-tab" data-bs-toggle="tab" data-bs-target="#calificar" type="button" role="tab">
                     <i class="bi bi-pencil-square"></i> Calificar Estudiantes
                 </button>
             </li>
-           
-            <!-- PESTAÑA 2: HORARIO (GRILLA) -->
-            <!-- ========================================== -->
-            <div class="tab-pane fade" id="horario" role="tabpanel">
-                <h4 class="mb-3 text-dark"><i class="bi bi-calendar3"></i> Horario Semanal</h4>
-                <div class="table-responsive border rounded-3">
-                    <table class="table table-bordered text-center mb-0" style="font-size: 0.9rem;">
-                        <thead class="table-primary">
-                            <tr>
-                                <th style="width: 80px;">Hora</th>
-                                <th>Lunes</th>
-                                <th>Martes</th>
-                                <th>Miércoles</th>
-                                <th>Jueves</th>
-                                <th>Viernes</th>
-                                <th>Sábado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% set horas = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] %}
-                            
-                            {% for hora in horas %}
-                            <tr>
-                                <td class="bg-light fw-bold">{{ hora }}</td>
-                                
-                                {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
-                                    {% set ns = namespace(clase_encontrada=false) %}
-                                    
-                                    <!-- Buscamos si hay una clase que empiece en esta hora exacta -->
-                                    {% for hor in horarios_por_dia[dia] %}
-                                        {% if hor.hora_inicio.strftime('%H:%M') == hora %}
-                                            {% set ns.clase_encontrada = true %}
-                                            <td class="bg-primary text-white align-middle p-2" style="border: 1px solid #fff;">
-                                                <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
-                                                <small>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</small><br>
-                                                <small><i class="bi bi-geo-alt-fill"></i> {{ hor.aula or 'S/A' }}</small>
-                                            </td>
-                                        {% endif %}
-                                    {% endfor %}
-                                    
-                                    <!-- Si no hay clase, dejamos la celda vacía -->
-                                    {% if not ns.clase_encontrada %}
-                                        {% set ns.ocupado = false %}
-                                        {% for hor in horarios_por_dia[dia] %}
-                                            {% if hora > hor.hora_inicio.strftime('%H:%M') and hora < hor.hora_fin.strftime('%H:%M') %}
-                                                {% set ns.ocupado = true %}
-                                            {% endif %}
-                                        {% endfor %}
-                                        
-                                        {% if not ns.ocupado %}
-                                            <td class="bg-white"></td>
-                                        {% endif %}
-                                    {% endif %}
-                                {% endfor %}
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <!-- Pestaña 3: EXPORTAR -->
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold text-success" id="horario-tab" data-bs-toggle="tab" data-bs-target="#horario" type="button" role="tab">
+                    <i class="bi bi-calendar-week"></i> Mi Horario
+                </button>
+            </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold text-success" id="exportar-tab" data-bs-toggle="tab" data-bs-target="#exportar" type="button" role="tab">
                     <i class="bi bi-download"></i> Exportar Notas
@@ -91,9 +34,7 @@
     <div class="card-body p-4">
         <div class="tab-content" id="docenteTabsContent">
             
-            <!-- ========================================== -->
             <!-- PESTAÑA 1: CALIFICAR -->
-            <!-- ========================================== -->
             <div class="tab-pane fade show active" id="calificar" role="tabpanel">
                 <h4 class="mb-3 text-dark"><i class="bi bi-pencil-square"></i> Libro de Calificaciones</h4>
                 
@@ -102,12 +43,10 @@
                     <a href="{{ url_for('docente.configurar_ponderaciones') }}" class="alert-link">Configurar Ponderaciones</a>.
                 </div>
                 
-                <!-- Formulario para elegir curso -->
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body">
                         <form method="GET" action="{{ url_for('docente.dashboard') }}" class="row align-items-end">
                             <input type="hidden" name="tab" value="calificar">
-                            
                             <div class="col-md-8">
                                 <label class="form-label fw-bold">Selecciona la Materia / Curso a Calificar:</label>
                                 <select name="asignacion_id" class="form-select" onchange="this.form.submit()">
@@ -123,10 +62,9 @@
                     </div>
                 </div>
 
-                <!-- Tabla de Calificaciones -->
                 {% if asignacion_seleccionada %}
                     {% if ponderaciones %}
-                        <form method="POST" action="{{ url_for('docente.calificar') }}">
+                        <form method="POST" action="{{ url_for('docente.dashboard') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="asignacion_id" value="{{ asignacion_seleccionada }}">
                             
@@ -166,7 +104,6 @@
                                             {% endif %}
                                             {% endfor %}
                                             
-                                            <!-- Aquí se actualizará en tiempo real con JS -->
                                             <td class="fw-bold align-middle celda-final">
                                                 {% if ns.nota_final >= 51 %}
                                                     <span class="badge bg-success fs-6">{{ "%.2f"|format(ns.nota_final) }}</span>
@@ -205,35 +142,52 @@
                 {% endif %}
             </div>
 
-            <!-- ========================================== -->
-            <!-- PESTAÑA 2: HORARIO -->
-            <!-- ========================================== -->
+            <!-- PESTAÑA 2: HORARIO (GRILLA) -->
             <div class="tab-pane fade" id="horario" role="tabpanel">
                 <h4 class="mb-3 text-dark"><i class="bi bi-calendar3"></i> Horario Semanal</h4>
                 <div class="table-responsive border rounded-3">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-dark">
+                    <table class="table table-bordered text-center mb-0" style="font-size: 0.9rem;">
+                        <thead class="table-primary">
                             <tr>
-                                <th>Día</th>
-                                <th>Hora</th>
-                                <th>Materia / Curso</th>
-                                <th>Aula</th>
+                                <th style="width: 80px;">Hora</th>
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                                <th>Sábado</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for hor in horarios %}
+                            {% set horas = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] %}
+                            
+                            {% for hora in horas %}
                             <tr>
-                                <td><span class="badge bg-primary">{{ hor.dia_semana }}</span></td>
-                                <td>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</td>
-                                <td>
-                                    {{ hor.asignacion.materia.nombre }}<br>
-                                    <small class="text-muted">{{ hor.asignacion.paralelo.nombre }}</small>
-                                </td>
-                                <td>{{ hor.aula or '-' }}</td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No tienes horarios asignados.</td>
+                                <td class="bg-light fw-bold">{{ hora }}</td>
+                                {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
+                                    {% set ns = namespace(clase_encontrada=false) %}
+                                    {% for hor in horarios_por_dia[dia] %}
+                                        {% if hor.hora_inicio.strftime('%H:%M') == hora %}
+                                            {% set ns.clase_encontrada = true %}
+                                            <td class="bg-primary text-white align-middle p-2" style="border: 1px solid #fff;">
+                                                <strong>{{ hor.asignacion.materia.nombre }}</strong><br>
+                                                <small>{{ hor.hora_inicio.strftime('%H:%M') }} - {{ hor.hora_fin.strftime('%H:%M') }}</small><br>
+                                                <small><i class="bi bi-geo-alt-fill"></i> {{ hor.aula or 'S/A' }}</small>
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if not ns.clase_encontrada %}
+                                        {% set ns.ocupado = false %}
+                                        {% for hor in horarios_por_dia[dia] %}
+                                            {% if hora > hor.hora_inicio.strftime('%H:%M') and hora < hor.hora_fin.strftime('%H:%M') %}
+                                                {% set ns.ocupado = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if not ns.ocupado %}
+                                            <td class="bg-white"></td>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -241,9 +195,7 @@
                 </div>
             </div>
 
-            <!-- ========================================== -->
             <!-- PESTAÑA 3: EXPORTAR CSV -->
-            <!-- ========================================== -->
             <div class="tab-pane fade" id="exportar" role="tabpanel">
                 <h4 class="mb-3 text-dark"><i class="bi bi-file-earmark-spreadsheet"></i> Descargar Notas en CSV</h4>
                 <p class="text-muted">Selecciona una materia para descargar un archivo Excel (CSV) con la lista de estudiantes y todas sus calificaciones.</p>
@@ -273,13 +225,12 @@
     </div>
 </div>
 
-<!-- Scripts para mantener la pestaña y calcular nota en tiempo real -->
+<!-- Script para mantener pestaña activa y calcular nota en tiempo real -->
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // 1. Mantener la pestaña activa al recargar
+        // 1. Mantener la pestaña activa
         const urlParams = new URLSearchParams(window.location.search);
         const tabActiva = urlParams.get('tab');
-
         if (tabActiva) {
             const triggerEl = document.querySelector(`#${tabActiva}-tab`);
             if (triggerEl) {
@@ -287,7 +238,6 @@
                 tab.show();
             }
         }
-
         const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
         tabButtons.forEach(button => {
             button.addEventListener('shown.bs.tab', function (event) {
@@ -298,7 +248,7 @@
             });
         });
 
-        // 2. Cálculo de Nota Final en Tiempo Real
+        // 2. Cálculo en tiempo real
         document.addEventListener("input", function(e) {
             if (e.target.classList.contains("nota-input")) {
                 const fila = e.target.closest("tr");
