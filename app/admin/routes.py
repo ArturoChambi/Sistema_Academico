@@ -239,6 +239,53 @@ def crear_docente():
             flash(f'Error al guardar: {str(e)}', 'danger')
             
     return render_template('admin/docentes/crear.html', form=form)
+@admin_bp.route('/docentes')
+@login_required
+@role_required('admin')
+def listar_docentes():
+    docentes = Docente.query.all()
+    return render_template('admin/docentes/listar.html', docentes=docentes)
+
+@admin_bp.route('/docentes/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def editar_docente(id):
+    docente = Docente.query.get_or_404(id)
+    form = DocenteForm(obj=docente)
+    
+    if form.validate_on_submit():
+        docente.nombre = form.nombre.data
+        docente.apellido = form.apellido.data
+        docente.especialidad = form.especialidad.data
+        docente.telefono = form.telefono.data
+        
+        # Si cambia el carnet, actualizamos el username del usuario asociado
+        if docente.carnet_identidad != form.carnet_identidad.data:
+            if Usuario.query.filter_by(username=form.carnet_identidad.data).first():
+                flash('Ya existe otro usuario con ese Carnet.', 'danger')
+                return render_template('admin/docentes/editar.html', form=form, docente=docente)
+            docente.carnet_identidad = form.carnet_identidad.data
+            docente.usuario.username = form.carnet_identidad.data
+
+        db.session.commit()
+        flash('Docente actualizado correctamente.', 'success')
+        return redirect(url_for('admin.listar_docentes'))
+        
+    return render_template('admin/docentes/editar.html', form=form, docente=docente)
+
+@admin_bp.route('/docentes/eliminar/<int:id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def eliminar_docente(id):
+    docente = Docente.query.get_or_404(id)
+    usuario = docente.usuario
+    
+    # Al eliminar el usuario, la relación en cascada borra al docente
+    db.session.delete(usuario) 
+    db.session.commit()
+    
+    flash('Docente eliminado del sistema.', 'info')
+    return redirect(url_for('admin.listar_docentes'))
 # ==========================================
 # CRUD DE MATERIAS
 # ==========================================
