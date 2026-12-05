@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, DateField, SelectField, SubmitField
+from wtforms import StringField, DateField, SelectField, SubmitField, TimeField
 from wtforms.validators import DataRequired, Length, Optional
 
 class EstudianteForm(FlaskForm):
@@ -19,13 +19,28 @@ class ParaleloForm(FlaskForm):
     submit = SubmitField('Guardar Paralelo')
 
 class DocenteForm(FlaskForm):
+    # 1. Datos Personales del Docente
     nombre = StringField('Nombre', validators=[DataRequired(), Length(max=100)])
     apellido = StringField('Apellido', validators=[DataRequired(), Length(max=100)])
     carnet_identidad = StringField('Carnet de Identidad', validators=[DataRequired(), Length(max=20)])
-    especialidad = StringField('Especialidad (Ej: Matemáticas)', validators=[Optional(), Length(max=100)])
+    especialidad = StringField('Especialidad', validators=[Optional(), Length(max=100)])
     telefono = StringField('Teléfono', validators=[Optional(), Length(max=20)])
     
-    submit = SubmitField('Guardar Docente')
+    # 2. Datos de Asignación (Materia y Curso)
+    materia_id = SelectField('Materia que dictará', coerce=int, validators=[Optional()])
+    paralelo_id = SelectField('Paralelo / Curso', coerce=int, validators=[Optional()])
+    
+    # 3. Datos del Horario
+    dia_semana = SelectField('Día de la Semana', choices=[
+        ('', '--- Selecciona ---'),
+        ('Lunes', 'Lunes'), ('Martes', 'Martes'), ('Miércoles', 'Miércoles'),
+        ('Jueves', 'Jueves'), ('Viernes', 'Viernes'), ('Sábado', 'Sábado')
+    ], validators=[Optional()])
+    hora_inicio = TimeField('Hora de Inicio', validators=[Optional()])
+    hora_fin = TimeField('Hora de Fin', validators=[Optional()])
+    aula = StringField('Aula (Opcional)', validators=[Optional(), Length(max=50)])
+    
+    submit = SubmitField('Guardar Docente y Horario')
 
 class MateriaForm(FlaskForm):
     nombre = StringField('Nombre de la Materia', validators=[DataRequired(), Length(max=100)])
