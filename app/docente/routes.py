@@ -201,7 +201,7 @@ def calificar():
                            ponderaciones=ponderaciones,
                            estudiantes=estudiantes,
                            notas_existentes=notas_existentes)
-    @docente_bp.route('/exportar-csv/<int:asignacion_id>')
+@docente_bp.route('/exportar-csv/<int:asignacion_id>')
 @login_required
 @role_required('docente')
 def exportar_csv(asignacion_id):
