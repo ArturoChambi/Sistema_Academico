@@ -3,46 +3,81 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm">
+    <div class="col-md-10">
+        <div class="card shadow-sm border-0 rounded-4">
             <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">Registrar Nuevo Docente</h4>
+                <h4 class="mb-0"><i class="bi bi-person-plus-fill"></i> Registrar Nuevo Docente</h4>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form method="POST">
                     {{ form.hidden_tag() }}
                     
+                    <!-- 1. DATOS PERSONALES -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">1. Datos Personales</h5>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            {{ form.nombre.label(class="form-label") }}
-                            {{ form.nombre(class="form-control") }}
+                            {{ form.nombre.label(class="form-label fw-bold") }}
+                            {{ form.nombre(class="form-control", placeholder="Nombres") }}
                         </div>
                         <div class="col-md-6">
-                            {{ form.apellido.label(class="form-label") }}
-                            {{ form.apellido(class="form-control") }}
+                            {{ form.apellido.label(class="form-label fw-bold") }}
+                            {{ form.apellido(class="form-control", placeholder="Apellidos") }}
                         </div>
                     </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            {{ form.carnet_identidad.label(class="form-label") }}
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            {{ form.carnet_identidad.label(class="form-label fw-bold") }}
                             {{ form.carnet_identidad(class="form-control") }}
-                            <div class="form-text">El carnet será su nombre de usuario y contraseña inicial.</div>
+                            <div class="form-text">Será su usuario y contraseña.</div>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.especialidad.label(class="form-label fw-bold") }}
+                            {{ form.especialidad(class="form-control") }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.telefono.label(class="form-label fw-bold") }}
+                            {{ form.telefono(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <!-- 2. ASIGNACIÓN ACADÉMICA -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">2. Asignación Académica (Opcional)</h5>
+                    <div class="row mb-4 bg-light p-3 rounded-3 mx-1">
+                        <div class="col-md-6">
+                            {{ form.materia_id.label(class="form-label fw-bold") }}
+                            {{ form.materia_id(class="form-select") }}
                         </div>
                         <div class="col-md-6">
-                            {{ form.especialidad.label(class="form-label") }}
-                            {{ form.especialidad(class="form-control", placeholder="Ej: Física y Química") }}
+                            {{ form.paralelo_id.label(class="form-label fw-bold") }}
+                            {{ form.paralelo_id(class="form-select") }}
                         </div>
                     </div>
 
-                    <div class="mb-4">
-                        {{ form.telefono.label(class="form-label") }}
-                        {{ form.telefono(class="form-control") }}
+                    <!-- 3. HORARIO -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">3. Horario de Clases (Opcional)</h5>
+                    <div class="row mb-4 bg-light p-3 rounded-3 mx-1">
+                        <div class="col-md-3">
+                            {{ form.dia_semana.label(class="form-label fw-bold") }}
+                            {{ form.dia_semana(class="form-select") }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.hora_inicio.label(class="form-label fw-bold") }}
+                            {{ form.hora_inicio(class="form-control", type="time") }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.hora_fin.label(class="form-label fw-bold") }}
+                            {{ form.hora_fin(class="form-control", type="time") }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.aula.label(class="form-label fw-bold") }}
+                            {{ form.aula(class="form-control", placeholder="Ej: Aula 10") }}
+                        </div>
                     </div>
 
-                    <div class="d-flex justify-content-end">
+                    <!-- BOTONES -->
+                    <div class="d-flex justify-content-end border-top pt-3">
                         <a href="{{ url_for('admin.listar_docentes') }}" class="btn btn-secondary me-2">Cancelar</a>
-                        {{ form.submit(class="btn btn-success") }}
+                        {{ form.submit(class="btn btn-success btn-lg") }}
                     </div>
                 </form>
             </div>
