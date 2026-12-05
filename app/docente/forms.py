@@ -1,7 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import SelectField, FloatField, StringField, SubmitField
+from wtforms import SelectField, FloatField, StringField, SubmitField, FieldList, FormField
 from wtforms.validators import DataRequired, NumberRange, Optional
-
 class CalificacionForm(FlaskForm):
     estudiante_id = SelectField('Estudiante', coerce=int, validators=[DataRequired()])
     ponderacion_id = SelectField('Evaluación (Ponderación)', coerce=int, validators=[DataRequired()])
@@ -10,18 +9,14 @@ class CalificacionForm(FlaskForm):
         NumberRange(min=0, max=100, message="La nota debe estar entre 0 y 100.")
     ])
     submit = SubmitField('Guardar Nota')
+class EvaluacionItemForm(FlaskForm):
+    class Meta:
+        csrf = False # Desactivamos el CSRF dentro del subformulario, se maneja en el padre
+
+    nombre_evaluacion = StringField('Nombre', validators=[Optional()])
+    porcentaje = FloatField('Porcentaje', validators=[Optional(), NumberRange(min=0, max=100)])
+
 class PonderacionForm(FlaskForm):
     asignacion_id = SelectField('Materia / Curso', coerce=int, validators=[DataRequired()])
-    eval1_nombre = StringField('Evaluación 1 (Nombre)', validators=[Optional()])
-    eval1_porcentaje = FloatField('Porcentaje 1', validators=[Optional(), NumberRange(min=0, max=100)])
-    
-    eval2_nombre = StringField('Evaluación 2 (Nombre)', validators=[Optional()])
-    eval2_porcentaje = FloatField('Porcentaje 2', validators=[Optional(), NumberRange(min=0, max=100)])
-    
-    eval3_nombre = StringField('Evaluación 3 (Nombre)', validators=[Optional()])
-    eval3_porcentaje = FloatField('Porcentaje 3', validators=[Optional(), NumberRange(min=0, max=100)])
-    
-    eval4_nombre = StringField('Evaluación 4 (Nombre)', validators=[Optional()])
-    eval4_porcentaje = FloatField('Porcentaje 4', validators=[Optional(), NumberRange(min=0, max=100)])
-    
+    evaluaciones = FieldList(FormField(EvaluacionItemForm), min_entries=1) # Permitirá agregar dinámicamente
     submit = SubmitField('Guardar Ponderaciones')
