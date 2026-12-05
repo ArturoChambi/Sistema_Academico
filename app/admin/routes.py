@@ -173,89 +173,72 @@ def crear_paralelo():
 # ==========================================
 # CRUD DE DOCENTES
 # ==========================================
-
-@admin_bp.route('/docentes')
-@login_required
-@role_required('admin')
-def listar_docentes():
-    docentes = Docente.query.all()
-    return render_template('admin/docentes/listar.html', docentes=docentes)
-
 @admin_bp.route('/docentes/crear', methods=['GET', 'POST'])
 @login_required
 @role_required('admin')
 def crear_docente():
     form = DocenteForm()
+    
+    # Llenamos los selects de materia y paralelo
+    form.materia_id.choices = [(0, '--- Opcional: Asignar materia ---')] + [(m.id, m.nombre) for m in Materia.query.all()]
+    form.paralelo_id.choices = [(0, '--- Opcional: Asignar curso ---')] + [(p.id, p.nombre) for p in Paralelo.query.all()]
+    
     if form.validate_on_submit():
-        # 1. Verificar que el username (carnet) no exista
+        # 1. Verificar que el carnet no exista
         if Usuario.query.filter_by(username=form.carnet_identidad.data).first():
             flash('Ya existe un usuario con ese Carnet de Identidad.', 'danger')
             return render_template('admin/docentes/crear.html', form=form)
             
-        # 2. Crear el Usuario con rol docente
-        rol_docente = Rol.query.filter_by(nombre='docente').first()
-        nuevo_usuario = Usuario(username=form.carnet_identidad.data, rol_id=rol_docente.id)
-        nuevo_usuario.set_password(form.carnet_identidad.data) # Contraseña = carnet
-        db.session.add(nuevo_usuario)
-        db.session.flush() # Para obtener el ID
-        
-        # 3. Crear el registro del Docente
-        nuevo_docente = Docente(
-            usuario_id=nuevo_usuario.id,
-            nombre=form.nombre.data,
-            apellido=form.apellido.data,
-            carnet_identidad=form.carnet_identidad.data,
-            especialidad=form.especialidad.data,
-            telefono=form.telefono.data
-        )
-        
-        db.session.add(nuevo_docente)
-        db.session.commit()
-        
-        flash('Docente registrado exitosamente.', 'success')
-        return redirect(url_for('admin.listar_docentes'))
-        
+        try:
+            # 2. Crear el Usuario
+            rol_docente = Rol.query.filter_by(nombre='docente').first()
+            nuevo_usuario = Usuario(username=form.carnet_identidad.data, rol_id=rol_docente.id)
+            nuevo_usuario.set_password(form.carnet_identidad.data)
+            db.session.add(nuevo_usuario)
+            db.session.flush() # Guarda temporalmente para obtener el ID
+            
+            # 3. Crear el Docente
+            nuevo_docente = Docente(
+                usuario_id=nuevo_usuario.id,
+                nombre=form.nombre.data,
+                apellido=form.apellido.data,
+                carnet_identidad=form.carnet_identidad.data,
+                especialidad=form.especialidad.data,
+                telefono=form.telefono.data
+            )
+            db.session.add(nuevo_docente)
+            db.session.flush() # Para obtener el ID del docente
+
+            # 4. Si el admin llenó los datos de asignación y horario, los creamos
+            if form.materia_id.data and form.paralelo_id.data:
+                nueva_asignacion = Asignacion(
+                    docente_id=nuevo_docente.id,
+                    materia_id=form.materia_id.data,
+                    paralelo_id=form.paralelo_id.data
+                )
+                db.session.add(nueva_asignacion)
+                db.session.flush() # Para obtener el ID de la asignación
+
+                # 5. Si además llenó el horario, lo creamos
+                if form.dia_semana.data and form.hora_inicio.data and form.hora_fin.data:
+                    nuevo_horario = Horario(
+                        asignacion_id=nueva_asignacion.id,
+                        dia_semana=form.dia_semana.data,
+                        hora_inicio=form.hora_inicio.data,
+                        hora_fin=form.hora_fin.data,
+                        aula=form.aula.data
+                    )
+                    db.session.add(nuevo_horario)
+
+            db.session.commit()
+            flash('Docente, asignación y horario registrados exitosamente.', 'success')
+            return redirect(url_for('admin.listar_docentes'))
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error al guardar: {str(e)}', 'danger')
+            
     return render_template('admin/docentes/crear.html', form=form)
-@admin_bp.route('/docentes/editar/<int:id>', methods=['GET', 'POST'])
-@login_required
-@role_required('admin')
-def editar_docente(id):
-    docente = Docente.query.get_or_404(id)
-    form = DocenteForm(obj=docente)
-    
-    if form.validate_on_submit():
-        docente.nombre = form.nombre.data
-        docente.apellido = form.apellido.data
-        docente.especialidad = form.especialidad.data
-        docente.telefono = form.telefono.data
-        
-        # Si cambia el carnet, actualizamos el username del usuario asociado
-        if docente.carnet_identidad != form.carnet_identidad.data:
-            if Usuario.query.filter_by(username=form.carnet_identidad.data).first():
-                flash('Ya existe otro usuario con ese Carnet.', 'danger')
-                return render_template('admin/docentes/editar.html', form=form, docente=docente)
-            docente.carnet_identidad = form.carnet_identidad.data
-            docente.usuario.username = form.carnet_identidad.data
-
-        db.session.commit()
-        flash('Docente actualizado correctamente.', 'success')
-        return redirect(url_for('admin.listar_docentes'))
-        
-    return render_template('admin/docentes/editar.html', form=form, docente=docente)
-
-@admin_bp.route('/docentes/eliminar/<int:id>', methods=['POST'])
-@login_required
-@role_required('admin')
-def eliminar_docente(id):
-    docente = Docente.query.get_or_404(id)
-    usuario = docente.usuario
-    
-    # Eliminar el usuario borra al docente en cascada
-    db.session.delete(usuario)
-    db.session.commit()
-    
-    flash('Docente eliminado del sistema.', 'info')
-    return redirect(url_for('admin.listar_docentes'))
 # ==========================================
 # CRUD DE MATERIAS
 # ==========================================
