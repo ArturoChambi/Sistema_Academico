@@ -13,7 +13,7 @@
 <div class="card shadow-sm border-0 rounded-4">
     <div class="card-header bg-white pb-0 border-bottom-0">
         <ul class="nav nav-tabs nav-fill" id="docenteTabs" role="tablist">
-            <!-- Pestaña 1: CALIFICAR (Ahora es la primera) -->
+            <!-- Pestaña 1: CALIFICAR -->
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-bold text-success" id="calificar-tab" data-bs-toggle="tab" data-bs-target="#calificar" type="button" role="tab">
                     <i class="bi bi-pencil-square"></i> Calificar Estudiantes
@@ -38,7 +38,7 @@
         <div class="tab-content" id="docenteTabsContent">
             
             <!-- ========================================== -->
-            <!-- PESTAÑA 1: CALIFICAR (Activa por defecto) -->
+            <!-- PESTAÑA 1: CALIFICAR -->
             <!-- ========================================== -->
             <div class="tab-pane fade show active" id="calificar" role="tabpanel">
                 <h4 class="mb-3 text-dark"><i class="bi bi-pencil-square"></i> Libro de Calificaciones</h4>
@@ -51,7 +51,11 @@
                 <!-- Formulario para elegir curso -->
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body">
-                        <form method="GET" class="row align-items-end">
+                        <!-- IMPORTANTE: action apunta a docente.dashboard -->
+                        <form method="GET" action="{{ url_for('docente.dashboard') }}" class="row align-items-end">
+                            <!-- Input oculto para mantener la pestaña activa -->
+                            <input type="hidden" name="tab" value="calificar">
+                            
                             <div class="col-md-8">
                                 <label class="form-label fw-bold">Selecciona la Materia / Curso a Calificar:</label>
                                 <select name="asignacion_id" class="form-select" onchange="this.form.submit()">
@@ -70,6 +74,7 @@
                 <!-- Tabla de Calificaciones -->
                 {% if asignacion_seleccionada %}
                     {% if ponderaciones %}
+                        <!-- El form de guardar sí hace un POST a la ruta de calificar -->
                         <form method="POST" action="{{ url_for('docente.calificar') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="asignacion_id" value="{{ asignacion_seleccionada }}">
@@ -198,4 +203,30 @@
         </div>
     </div>
 </div>
+
+<!-- Script para mantener la pestaña activa al recargar la página -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabActiva = urlParams.get('tab');
+
+        if (tabActiva) {
+            const triggerEl = document.querySelector(`#${tabActiva}-tab`);
+            if (triggerEl) {
+                const tab = new bootstrap.Tab(triggerEl);
+                tab.show();
+            }
+        }
+
+        const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabButtons.forEach(button => {
+            button.addEventListener('shown.bs.tab', function (event) {
+                const id = event.target.id.replace('-tab', '');
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('tab', id);
+                window.history.replaceState({}, '', newUrl);
+            });
+        });
+    });
+</script>
 {% endblock %}
