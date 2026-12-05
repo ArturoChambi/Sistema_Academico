@@ -127,61 +127,60 @@ def calificar():
         flash('No tienes materias asignadas.', 'warning')
         return redirect(url_for('docente.dashboard'))
 
-    if request.method == 'POST':
-        # Obtenemos el ID de la asignación desde el formulario oculto o desde la URL
-        asignacion_id = request.form.get('asignacion_id') or request.args.get('asignacion_id')
-        
-        if not asignacion_id:
-            flash('Error: No se identificó la materia.', 'danger')
-            return redirect(url_for('docente.calificar'))
-
-        asignacion = Asignacion.query.get_or_404(int(asignacion_id))
-        ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
-        estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
-        
-        try:
-            for est in estudiantes:
-                for pond in ponderaciones:
-                    campo_nombre = f"nota_{est.id}_{pond.id}"
-                    nota_valor = request.form.get(campo_nombre)
-                    
-                    # Si el campo no está vacío
-                    if nota_valor and str(nota_valor).strip() != "":
-                        # Validar que sea un número
-                        try:
-                            nota_float = float(nota_valor)
-                        except ValueError:
-                            continue # Si no es número, lo ignoramos
-                            
-                        calificacion = Calificacion.query.filter_by(
-                            estudiante_id=est.id, 
-                            ponderacion_id=pond.id
-                        ).first()
-                        
-                        if calificacion:
-                            calificacion.nota = nota_float
-                        else:
-                            nueva_cal = Calificacion(
-                                estudiante_id=est.id,
-                                ponderacion_id=pond.id,
-                                nota=nota_float
-                            )
-                            db.session.add(nueva_cal)
-            db.session.commit()
-            flash('Calificaciones guardadas exitosamente.', 'success')
-            return redirect(url_for('docente.calificar', asignacion_id=asignacion_id))
-            
-        except Exception as e:
-            db.session.rollback()
-            flash(f'Error al guardar las notas: {str(e)}', 'danger')
-            return redirect(url_for('docente.calificar', asignacion_id=asignacion_id))
-
-    # GET
-    asignacion_seleccionada = request.args.get('asignacion_id', type=int)
-    
+    # Variables por defecto
+    asignacion_seleccionada = None
     ponderaciones = []
     estudiantes = []
     notas_existentes = {}
+
+    if request.method == 'POST':
+        # --- GUARDAR NOTAS ---
+        asignacion_id = request.form.get('asignacion_id')
+        if asignacion_id:
+            asignacion = Asignacion.query.get_or_404(int(asignacion_id))
+            ponderaciones_bd = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
+            estudiantes_bd = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
+            
+            try:
+                for est in estudiantes_bd:
+                    for pond in ponderaciones_bd:
+                        campo_nombre = f"nota_{est.id}_{pond.id}"
+                        nota_valor = request.form.get(campo_nombre)
+                        
+                        if nota_valor and str(nota_valor).strip() != "":
+                            try:
+                                nota_float = float(nota_valor)
+                            except ValueError:
+                                continue 
+                                
+                            calificacion = Calificacion.query.filter_by(
+                                estudiante_id=est.id, 
+                                ponderacion_id=pond.id
+                            ).first()
+                            
+                            if calificacion:
+                                calificacion.nota = nota_float
+                            else:
+                                nueva_cal = Calificacion(
+                                    estudiante_id=est.id,
+                                    ponderacion_id=pond.id,
+                                    nota=nota_float
+                                )
+                                db.session.add(nueva_cal)
+                db.session.commit()
+                flash('Calificaciones guardadas exitosamente.', 'success')
+                return redirect(url_for('docente.calificar', asignacion_id=asignacion_id))
+                
+            except Exception as e:
+                db.session.rollback()
+                flash(f'Error al guardar las notas: {str(e)}', 'danger')
+                
+        else:
+            flash('Error: No se identificó la materia.', 'danger')
+
+    # --- LÓGICA PARA MOSTRAR LA TABLA (GET o después de guardar) ---
+    # Ahora leemos el ID de la URL (GET), no solo del POST
+    asignacion_seleccionada = request.args.get('asignacion_id', type=int)
     
     if asignacion_seleccionada:
         asignacion = Asignacion.query.get_or_404(asignacion_seleccionada)
@@ -193,12 +192,19 @@ def calificar():
             for c in Calificacion.query.filter(Calificacion.ponderacion_id.in_(ponderacion_ids)).all():
                 notas_existentes[(c.estudiante_id, c.ponderacion_id)] = c.nota
 
-    return render_template('docente/calificar.html', 
+    return render_template('docente/dashboard.html', 
+                           docente=docente,
                            asignaciones=asignaciones,
+                           horarios=[], # Se pueden seguir cargando si es necesario
                            asignacion_seleccionada=asignacion_seleccionada,
                            ponderaciones=ponderaciones,
                            estudiantes=estudiantes,
-                           notas_existentes=notas_existentes)
+                           notas_existentes=notas_existentes,
+                           calificaciones=[]) # No se usa en esta vista pero evita errores
+
+
+
+#exportar csv
 @docente_bp.route('/exportar-csv/<int:asignacion_id>')
 @login_required
 @role_required('docente')
