@@ -51,9 +51,7 @@
                 <!-- Formulario para elegir curso -->
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body">
-                        <!-- IMPORTANTE: action apunta a docente.dashboard -->
                         <form method="GET" action="{{ url_for('docente.dashboard') }}" class="row align-items-end">
-                            <!-- Input oculto para mantener la pestaña activa -->
                             <input type="hidden" name="tab" value="calificar">
                             
                             <div class="col-md-8">
@@ -74,7 +72,6 @@
                 <!-- Tabla de Calificaciones -->
                 {% if asignacion_seleccionada %}
                     {% if ponderaciones %}
-                        <!-- El form de guardar sí hace un POST a la ruta de calificar -->
                         <form method="POST" action="{{ url_for('docente.calificar') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="asignacion_id" value="{{ asignacion_seleccionada }}">
@@ -90,25 +87,43 @@
                                                 <span class="badge bg-secondary">{{ pond.porcentaje }}%</span>
                                             </th>
                                             {% endfor %}
+                                            <th class="bg-dark text-white" style="width: 120px;">Nota Final</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {% for est in estudiantes %}
                                         <tr>
                                             <td class="text-start fw-bold">{{ est.nombre }} {{ est.apellido }}</td>
+                                            
+                                            {% set ns = namespace(nota_final=0.0) %}
+                                            
                                             {% for pond in ponderaciones %}
+                                            {% set nota_actual = notas_existentes.get((est.id, pond.id), '') %}
                                             <td style="width: 100px;">
                                                 <input type="number" step="0.1" min="0" max="100" 
                                                        name="nota_{{ est.id }}_{{ pond.id }}" 
-                                                       class="form-control form-control-sm text-center" 
-                                                       value="{{ notas_existentes.get((est.id, pond.id), '') }}" 
+                                                       class="form-control form-control-sm text-center nota-input" 
+                                                       data-porcentaje="{{ pond.porcentaje }}"
+                                                       value="{{ nota_actual }}" 
                                                        placeholder="-">
                                             </td>
+                                            {% if nota_actual != '' and nota_actual is not none %}
+                                                {% set ns.nota_final = ns.nota_final + (nota_actual|float * (pond.porcentaje / 100)) %}
+                                            {% endif %}
                                             {% endfor %}
+                                            
+                                            <!-- Aquí se actualizará en tiempo real con JS -->
+                                            <td class="fw-bold align-middle celda-final">
+                                                {% if ns.nota_final >= 51 %}
+                                                    <span class="badge bg-success fs-6">{{ "%.2f"|format(ns.nota_final) }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger fs-6">{{ "%.2f"|format(ns.nota_final) }}</span>
+                                                {% endif %}
+                                            </td>
                                         </tr>
                                         {% else %}
                                         <tr>
-                                            <td colspan="{{ 1 + ponderaciones|length }}" class="text-muted py-4">
+                                            <td colspan="{{ 2 + ponderaciones|length }}" class="text-muted py-4">
                                                 No hay estudiantes en este paralelo.
                                             </td>
                                         </tr>
@@ -204,9 +219,10 @@
     </div>
 </div>
 
-<!-- Script para mantener la pestaña activa al recargar la página -->
+<!-- Scripts para mantener la pestaña y calcular nota en tiempo real -->
 <script>
     document.addEventListener("DOMContentLoaded", function() {
+        // 1. Mantener la pestaña activa al recargar
         const urlParams = new URLSearchParams(window.location.search);
         const tabActiva = urlParams.get('tab');
 
@@ -226,6 +242,28 @@
                 newUrl.searchParams.set('tab', id);
                 window.history.replaceState({}, '', newUrl);
             });
+        });
+
+        // 2. Cálculo de Nota Final en Tiempo Real
+        document.addEventListener("input", function(e) {
+            if (e.target.classList.contains("nota-input")) {
+                const fila = e.target.closest("tr");
+                const inputs = fila.querySelectorAll(".nota-input");
+                let notaFinal = 0;
+
+                inputs.forEach(input => {
+                    const nota = parseFloat(input.value) || 0;
+                    const porcentaje = parseFloat(input.dataset.porcentaje) || 0;
+                    notaFinal += nota * (porcentaje / 100);
+                });
+
+                const celdaFinal = fila.querySelector(".celda-final");
+                if (notaFinal >= 51) {
+                    celdaFinal.innerHTML = `<span class="badge bg-success fs-6">${notaFinal.toFixed(2)}</span>`;
+                } else {
+                    celdaFinal.innerHTML = `<span class="badge bg-danger fs-6">${notaFinal.toFixed(2)}</span>`;
+                }
+            }
         });
     });
 </script>
