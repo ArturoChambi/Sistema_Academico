@@ -8,7 +8,7 @@ from app.docente.forms import PonderacionForm
 from app.estudiante.models import Estudiante
 import csv
 import io
-@docente_bp.route('/dashboard')
+@docente_bp.route('/dashboard', methods=['GET', 'POST'])
 @login_required
 @role_required('docente')
 def dashboard():
@@ -24,13 +24,69 @@ def dashboard():
         horarios = Horario.query.filter(Horario.asignacion_id.in_(asignacion_ids))\
                                 .order_by(Horario.dia_semana, Horario.hora_inicio).all()
 
-    calificaciones_agrupadas = []
-    ponderaciones_por_materia = {} # Para enviar las columnas dinámicas al HTML
+    # Variables para la tabla de calificar
+    asignacion_seleccionada = request.args.get('asignacion_id', type=int)
+    ponderaciones = []
+    estudiantes = []
+    notas_existentes = {}
 
+    # Si el docente ya seleccionó un curso, cargamos sus datos
+    if asignacion_seleccionada:
+        asignacion = Asignacion.query.get_or_404(asignacion_seleccionada)
+        ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
+        estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
+        
+        if ponderaciones:
+            ponderacion_ids = [p.id for p in ponderaciones]
+            for c in Calificacion.query.filter(Calificacion.ponderacion_id.in_(ponderacion_ids)).all():
+                notas_existentes[(c.estudiante_id, c.ponderacion_id)] = c.nota
+
+    # Guardar notas (POST)
+    if request.method == 'POST':
+        asignacion_id_post = request.form.get('asignacion_id')
+        if asignacion_id_post:
+            asignacion_post = Asignacion.query.get_or_404(int(asignacion_id_post))
+            ponderaciones_post = Ponderacion.query.filter_by(asignacion_id=asignacion_post.id).all()
+            estudiantes_post = Estudiante.query.filter_by(paralelo_id=asignacion_post.paralelo_id).all()
+            
+            try:
+                for est in estudiantes_post:
+                    for pond in ponderaciones_post:
+                        campo_nombre = f"nota_{est.id}_{pond.id}"
+                        nota_valor = request.form.get(campo_nombre)
+                        
+                        if nota_valor and str(nota_valor).strip() != "":
+                            try:
+                                nota_float = float(nota_valor)
+                            except ValueError:
+                                continue 
+                                
+                            calificacion = Calificacion.query.filter_by(
+                                estudiante_id=est.id, 
+                                ponderacion_id=pond.id
+                            ).first()
+                            
+                            if calificacion:
+                                calificacion.nota = nota_float
+                            else:
+                                nueva_cal = Calificacion(
+                                    estudiante_id=est.id,
+                                    ponderacion_id=pond.id,
+                                    nota=nota_float
+                                )
+                                db.session.add(nueva_cal)
+                db.session.commit()
+                flash('Calificaciones guardadas exitosamente.', 'success')
+                return redirect(url_for('docente.dashboard', asignacion_id=asignacion_id_post))
+                
+            except Exception as e:
+                db.session.rollback()
+                flash(f'Error al guardar las notas: {str(e)}', 'danger')
+
+    # Para las calificaciones agrupadas del panel (pestaña de calificaciones)
+    calificaciones_agrupadas = []
     if asignaciones:
         asignacion_ids = [a.id for a in asignaciones]
-        
-        # 1. Agrupamos las notas
         todas_las_notas = Calificacion.query.join(Ponderacion).filter(
             Ponderacion.asignacion_id.in_(asignacion_ids)
         ).all()
@@ -38,33 +94,31 @@ def dashboard():
         agrupado = {}
         for c in todas_las_notas:
             key = (c.estudiante.id, c.ponderacion.asignacion_id)
-            
             if key not in agrupado:
                 agrupado[key] = {
                     'estudiante': c.estudiante,
                     'materia': c.ponderacion.asignacion.materia.nombre,
                     'asignacion_id': c.ponderacion.asignacion_id,
-                    'notas': {}, # Diccionario {ponderacion_id: nota}
+                    'notas': {},
                     'nota_final': 0.0
                 }
-            
-            # Guardamos la nota usando el ID de la ponderación
             agrupado[key]['notas'][c.ponderacion.id] = c.nota
-            # Calculamos el promedio
             agrupado[key]['nota_final'] += (c.nota * c.ponderacion.porcentaje / 100)
-
         calificaciones_agrupadas = list(agrupado.values())
-
-        # 2. Guardamos las ponderaciones de cada asignación para las columnas de la tabla
-        for asig in asignaciones:
-            ponderaciones_por_materia[asig.id] = Ponderacion.query.filter_by(asignacion_id=asig.id).all()
 
     return render_template('docente/dashboard.html', 
                            docente=docente, 
                            asignaciones=asignaciones, 
                            horarios=horarios,
                            calificaciones=calificaciones_agrupadas,
-                           ponderaciones_por_materia=ponderaciones_por_materia)
+                           asignacion_seleccionada=asignacion_seleccionada,
+                           ponderaciones=ponderaciones,
+                           estudiantes=estudiantes,
+                           notas_existentes=notas_existentes)
+
+
+
+
 
 @docente_bp.route('/ponderaciones', methods=['GET', 'POST'])
 @login_required
