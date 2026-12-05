@@ -4,11 +4,11 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0 rounded-4">
             <div class="card-header bg-primary text-white">
                 <h4 class="mb-0"><i class="bi bi-sliders"></i> Configurar Forma de Calificación</h4>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form method="POST">
                     {{ form.hidden_tag() }}
                     
@@ -18,69 +18,41 @@
                         <div class="form-text">Selecciona la materia y curso para el cual definirás los porcentajes.</div>
                     </div>
 
-                    <h5 class="text-muted border-bottom pb-2">Categorías de Evaluación (Ej: Tareas, Examen)</h5>
+                    <h5 class="text-muted border-bottom pb-2 mb-3">Categorías de Evaluación</h5>
                     
-                    <!-- Fila 1 -->
-                    <div class="row mb-3">
-                        <div class="col-md-8">
-                            {{ form.eval1_nombre.label(class="form-label") }}
-                            {{ form.eval1_nombre(class="form-control", placeholder="Ej: Tareas") }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form.eval1_porcentaje.label(class="form-label") }}
-                            <div class="input-group">
-                                {{ form.eval1_porcentaje(class="form-control") }}
-                                <span class="input-group-text">%</span>
+                    <!-- Contenedor de las evaluaciones dinámicas -->
+                    <div id="contenedor-evaluaciones">
+                        {% for subfield in form.evaluaciones %}
+                        <div class="row mb-3 align-items-end evaluacion-item">
+                            <div class="col-md-8">
+                                {{ subfield.nombre_evaluacion.label(class="form-label") }}
+                                {{ subfield.nombre_evaluacion(class="form-control", placeholder="Ej: Tareas, Examen Final, Participación") }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ subfield.porcentaje.label(class="form-label") }}
+                                <div class="input-group">
+                                    {{ subfield.porcentaje(class="form-control") }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm w-100 btn-eliminar" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             </div>
                         </div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Fila 2 -->
-                    <div class="row mb-3">
-                        <div class="col-md-8">
-                            {{ form.eval2_nombre.label(class="form-label") }}
-                            {{ form.eval2_nombre(class="form-control", placeholder="Ej: Prácticas") }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form.eval2_porcentaje.label(class="form-label") }}
-                            <div class="input-group">
-                                {{ form.eval2_porcentaje(class="form-control") }}
-                                <span class="input-group-text">%</span>
-                            </div>
-                        </div>
+                    <!-- Botón para agregar más -->
+                    <div class="mb-4">
+                        <button type="button" class="btn btn-outline-primary" id="btn-agregar">
+                            <i class="bi bi-plus-circle"></i> Agregar otra evaluación
+                        </button>
+                        <div class="form-text mt-2">La suma de los porcentajes debería ser 100%.</div>
                     </div>
 
-                    <!-- Fila 3 -->
-                    <div class="row mb-3">
-                        <div class="col-md-8">
-                            {{ form.eval3_nombre.label(class="form-label") }}
-                            {{ form.eval3_nombre(class="form-control", placeholder="Ej: Examen Parcial") }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form.eval3_porcentaje.label(class="form-label") }}
-                            <div class="input-group">
-                                {{ form.eval3_porcentaje(class="form-control") }}
-                                <span class="input-group-text">%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Fila 4 -->
-                    <div class="row mb-4">
-                        <div class="col-md-8">
-                            {{ form.eval4_nombre.label(class="form-label") }}
-                            {{ form.eval4_nombre(class="form-control", placeholder="Ej: Examen Final") }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form.eval4_porcentaje.label(class="form-label") }}
-                            <div class="input-group">
-                                {{ form.eval4_porcentaje(class="form-control") }}
-                                <span class="input-group-text">%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end">
+                    <div class="d-flex justify-content-end border-top pt-3">
                         <a href="{{ url_for('docente.dashboard') }}" class="btn btn-secondary me-2">Cancelar</a>
                         {{ form.submit(class="btn btn-success") }}
                     </div>
@@ -89,4 +61,46 @@
         </div>
     </div>
 </div>
+
+<!-- Script para agregar/eliminar filas dinámicamente -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const contenedor = document.getElementById('contenedor-evaluaciones');
+        const btnAgregar = document.getElementById('btn-agregar');
+
+        // Función para manejar el borrado de filas
+        contenedor.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-eliminar')) {
+                const fila = e.target.closest('.evaluacion-item');
+                // Si es la única fila, solo limpiamos los inputs
+                if (contenedor.querySelectorAll('.evaluacion-item').length > 1) {
+                    fila.remove();
+                } else {
+                    fila.querySelector('input[name$="nombre_evaluacion"]').value = "";
+                    fila.querySelector('input[name$="porcentaje"]').value = "";
+                }
+            }
+        });
+
+        // Función para agregar una nueva fila
+        btnAgregar.addEventListener('click', function() {
+            const filas = contenedor.querySelectorAll('.evaluacion-item');
+            const totalFilas = filas.length;
+            
+            // Clonamos la primera fila para reutilizar el diseño
+            const nuevaFila = filas[0].cloneNode(true);
+            
+            // Limpiamos los valores de los inputs clonados
+            nuevaFila.querySelectorAll('input').forEach(input => {
+                input.value = "";
+                // Actualizamos los atributos 'id' y 'name' para que WTForms los reconozca
+                input.id = input.id.replace('-0-', '-' + totalFilas + '-');
+                input.name = input.name.replace('-0-', '-' + totalFilas + '-');
+            });
+            
+            // Insertamos la nueva fila
+            contenedor.appendChild(nuevaFila);
+        });
+    });
+</script>
 {% endblock %}
