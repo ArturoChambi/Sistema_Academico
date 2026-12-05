@@ -87,16 +87,14 @@ def configurar_ponderaciones():
             return render_template('docente/ponderaciones.html', form=form)
 
         try:
+            # 1. Borramos las ponderaciones anteriores de esta asignación
             Ponderacion.query.filter_by(asignacion_id=asignacion_id).delete()
             
-            evaluaciones = [
-                (form.eval1_nombre.data, form.eval1_porcentaje.data),
-                (form.eval2_nombre.data, form.eval2_porcentaje.data),
-                (form.eval3_nombre.data, form.eval3_porcentaje.data),
-                (form.eval4_nombre.data, form.eval4_porcentaje.data)
-            ]
-            
-            for nombre, porcentaje in evaluaciones:
+            # 2. Recorremos la lista dinámica de evaluaciones
+            for eval_item in form.evaluaciones.data:
+                nombre = eval_item.get('nombre_evaluacion')
+                porcentaje = eval_item.get('porcentaje')
+                
                 if nombre and str(nombre).strip() != "":
                     porc_val = porcentaje if porcentaje is not None else 0.0
                     nueva_pond = Ponderacion(
