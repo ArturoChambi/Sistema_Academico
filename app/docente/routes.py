@@ -1,4 +1,4 @@
-from flask import render_template, flash, redirect, url_for, request
+from flask import render_template, flash, redirect, url_for, request, Response
 from flask_login import login_required, current_user
 from app.docente import docente_bp
 from app.utils.decorators import role_required
@@ -6,6 +6,8 @@ from app.extensions import db
 from app.admin.models import Asignacion, Horario, Calificacion, Ponderacion
 from app.docente.forms import PonderacionForm
 from app.estudiante.models import Estudiante
+import csv
+import io
 @docente_bp.route('/dashboard')
 @login_required
 @role_required('docente')
@@ -199,3 +201,67 @@ def calificar():
                            ponderaciones=ponderaciones,
                            estudiantes=estudiantes,
                            notas_existentes=notas_existentes)
+    @docente_bp.route('/exportar-csv/<int:asignacion_id>')
+@login_required
+@role_required('docente')
+def exportar_csv(asignacion_id):
+    # Verificamos que el docente sea dueño de esta asignación
+    asignacion = Asignacion.query.get_or_404(asignacion_id)
+    if asignacion.docente_id != current_user.docente.id:
+        flash('No tienes permiso para exportar esta materia.', 'danger')
+        return redirect(url_for('docente.dashboard'))
+
+    # Buscamos estudiantes y sus notas
+    estudiantes = Estudiante.query.filter_by(paralelo_id=asignacion.paralelo_id).all()
+    ponderaciones = Ponderacion.query.filter_by(asignacion_id=asignacion.id).all()
+    
+    # Creamos el archivo CSV en memoria
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Escribimos los encabezados (Carnet, Nombre, Materia, y cada Ponderación)
+    headers = ['Carnet', 'Estudiante', 'Materia']
+    for pond in ponderaciones:
+        headers.append(f"{pond.nombre_evaluacion} ({pond.porcentaje}%)")
+    headers.append('Nota Final')
+    writer.writerow(headers)
+    
+    # Buscamos todas las notas de esta asignación
+    todas_las_notas = Calificacion.query.join(Ponderacion).filter(Ponderacion.asignacion_id == asignacion.id).all()
+    
+    # Agrupamos las notas por estudiante para armar el CSV rápido
+    notas_por_estudiante = {}
+    for c in todas_las_notas:
+        if c.estudiante_id not in notas_por_estudiante:
+            notas_por_estudiante[c.estudiante_id] = {}
+        notas_por_estudiante[c.estudiante_id][c.ponderacion_id] = c.nota
+
+    # Llenamos los datos de cada estudiante
+    for est in estudiantes:
+        fila = [est.carnet_identidad, f"{est.nombre} {est.apellido}", asignacion.materia.nombre]
+        
+        nota_final = 0.0
+        tiene_notas = False
+        
+        for pond in ponderaciones:
+            nota_est = notas_por_estudiante.get(est.id, {}).get(pond.id, '')
+            fila.append(nota_est)
+            if nota_est != '':
+                nota_final += (nota_est * pond.porcentaje / 100)
+                tiene_notas = True
+                
+        # Si el estudiante tiene notas, calculamos el promedio
+        if tiene_notas:
+            fila.append(f"{nota_final:.2f}")
+        else:
+            fila.append("")
+            
+        writer.writerow(fila)
+        
+    # Preparamos la descarga del archivo
+    output.seek(0)
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-disposition": f"attachment; filename=notas_{asignacion.materia.nombre}_{asignacion.paralelo.nombre}.csv"}
+    )
